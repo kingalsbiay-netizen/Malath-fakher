@@ -1,0 +1,24 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "ملاذ فاخر — PostgreSQL (migrator)",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "malaz_fakher",
+      "Username": "migrator",
+      "SSLMode": "prefer",
+      "Comment": "اتصال الترحيلات — أدخل كلمة مرور migrator من ملف .env"
+    },
+    "2": {
+      "Name": "ملاذ فاخر — التطبيق (app_rw، RLS مفعّل)",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "malaz_fakher",
+      "Username": "app_rw",
+      "SSLMode": "prefer",
+      "Comment": "اتصال التطبيق — يخضع لسياسات RLS"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+﻿   ▲ Next.js 15.5.31
+
+   Creating an optimized production build ...
+node.exe : 
+At line:3 char:1
++ & node 'C:\Users\ASUS\Desktop\mlaz fakhir\node_modules\next\dist\bin\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+> Build error occurred
+[Error: spawn EPERM] { errno: -4048, code: 'EPERM', syscall: 'spawn' }

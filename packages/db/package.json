@@ -1,0 +1,39 @@
+{
+  "name": "@malaz/db",
+  "version": "0.1.0",
+  "private": true,
+  "description": "قاعدة بيانات ملاذ فاخر: Prisma Schema + ترحيلات SQL (up/down) + Seeders + اختبارات التكامل",
+  "type": "module",
+  "scripts": {
+    "bootstrap": "node scripts/bootstrap.mjs",
+    "embedded:start": "node scripts/embedded-pg.mjs start",
+    "embedded:stop": "node scripts/embedded-pg.mjs stop",
+    "init:roles": "node scripts/init-roles.mjs",
+    "migrate": "node scripts/migrate.mjs",
+    "migrate:sql": "node scripts/migrate-sql.mjs",
+    "rollback": "node scripts/rollback.mjs",
+    "seed": "node prisma/seed.ts",
+    "reset": "node scripts/reset.mjs",
+    "test:setup": "node scripts/test-setup.mjs",
+    "test": "node scripts/test-runner.mjs",
+    "test:fallback": "node --experimental-loader ./scripts/vitest-shim-loader.mjs ./scripts/minitest.mjs tests/rls.test.ts tests/constraints.test.ts tests/concurrency.test.ts tests/invoices.test.ts tests/numbering.test.ts tests/views.test.ts tests/phase3.test.ts",
+    "generate": "prisma generate --schema prisma/schema.prisma"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.6.0",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "dotenv": "^16.4.7",
+    "embedded-postgres": "latest",
+    "prisma": "^6.6.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}

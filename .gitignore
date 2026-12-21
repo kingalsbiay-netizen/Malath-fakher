@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Local PostgreSQL (embedded fallback)
+.pgdata/
+.pgdata-pw.tmp
+
+# npm local cache/tmp workspace (بيئات مقيّدة)
+.npm-cache/
+.npm-tmp/
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# مؤقتات ونشر
+.tmp/
+*.zip
+malaz-web-static.zip

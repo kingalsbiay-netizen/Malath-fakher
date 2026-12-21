@@ -1,0 +1,7 @@
+-- rollback 0004_pricing
+DROP TABLE IF EXISTS promotions CASCADE;
+DROP TABLE IF EXISTS seasons CASCADE;
+DROP TABLE IF EXISTS rate_plans CASCADE;
+DROP TABLE IF EXISTS tax_profiles CASCADE;
+DROP TYPE IF EXISTS discount_type;
+DROP TYPE IF EXISTS rental_mode;

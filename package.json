@@ -1,0 +1,29 @@
+{
+  "name": "malaz-fakher",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ملاذ فاخر — منصة SaaS متعددة المستأجرين لإدارة المنشآت الفندقية والشقق المخدومة",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:bootstrap": "npm run bootstrap -w @malaz/db",
+    "db:migrate": "npm run migrate -w @malaz/db",
+    "db:rollback": "npm run rollback -w @malaz/db",
+    "db:seed": "npm run seed -w @malaz/db",
+    "db:reset": "npm run reset -w @malaz/db",
+    "db:embedded:start": "npm run embedded:start -w @malaz/db",
+    "test:db": "npm run test -w @malaz/db",
+    "api:test": "npm run test -w @malaz/api",
+    "api:dev": "npm run start:dev -w @malaz/api",
+    "api:build": "npm run build -w @malaz/api",
+    "dev": "npm run dev -w @malaz/web",
+    "build": "npm run build -w @malaz/web"
+  }
+}

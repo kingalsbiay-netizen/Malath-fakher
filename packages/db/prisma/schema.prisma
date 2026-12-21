@@ -1,0 +1,1799 @@
+// =====================================================================
+//  ملاذ فاخر — Malaz Fakher — Prisma Schema (مطابق لترحيلات SQL)
+//  ملاحظة: SQL هو المصدر الوحيد للحقيقة للقيود المتقدمة (EXCLUDE، RLS، Triggers،
+//  Views، التقسيم). هذا الملف يعرّف الجداول والأعمدة والأنواع لـ Prisma Client.
+//  لا تستخدم prisma migrate dev لتوليد SQL تلقائياً — استخدم prisma migrate deploy.
+// =====================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("MIGRATOR_DATABASE_URL")
+}
+
+// ───────────────────────────── ENUMS ─────────────────────────────
+
+enum UserStatus {
+  active
+  inactive
+  suspended
+  locked
+  @@map("user_status")
+}
+
+enum BranchType {
+  hotel
+  serviced_apartments
+  resort
+  mixed
+  @@map("branch_type")
+}
+
+enum UnitStatus {
+  vacant_clean
+  vacant_dirty
+  occupied
+  out_of_order
+  maintenance
+  @@map("unit_status")
+}
+
+enum CleaningStatus {
+  clean
+  dirty
+  cleaning
+  inspected
+  @@map("cleaning_status")
+}
+
+enum RentalMode {
+  daily
+  monthly
+  yearly
+  @@map("rental_mode")
+}
+
+enum DiscountType {
+  percent
+  amount
+  @@map("discount_type")
+}
+
+enum Gender {
+  male
+  female
+  @@map("gender")
+}
+
+enum GuestType {
+  citizen
+  resident
+  gcc_citizen
+  visitor
+  @@map("guest_type")
+}
+
+enum IdType {
+  national_id
+  iqama
+  passport
+  gcc_id
+  other
+  @@map("id_type")
+}
+
+enum ReservationStatus {
+  tentative
+  confirmed
+  checked_in
+  checked_out
+  cancelled
+  no_show
+  @@map("reservation_status")
+}
+
+enum ReservationUnitStatus {
+  reserved
+  checked_in
+  checked_out
+  cancelled
+  no_show
+  @@map("reservation_unit_status")
+}
+
+enum StayStatus {
+  in_house
+  checked_out
+  cancelled
+  @@map("stay_status")
+}
+
+enum FolioStatus {
+  open
+  closed
+  settled
+  @@map("folio_status")
+}
+
+enum FolioItemType {
+  room_charge
+  service
+  discount
+  penalty
+  tax
+  adjustment
+  @@map("folio_item_type")
+}
+
+enum InvoiceType {
+  standard
+  simplified
+  @@map("invoice_type")
+}
+
+enum InvoiceStatus {
+  draft
+  issued
+  @@map("invoice_status")
+}
+
+enum EinvoiceStatus {
+  not_submitted
+  pending
+  submitted
+  cleared
+  reported
+  rejected
+  @@map("einvoice_status")
+}
+
+enum CreditNoteType {
+  credit
+  debit
+  @@map("credit_note_type")
+}
+
+enum VoucherStatus {
+  issued
+  cancelled
+  @@map("voucher_status")
+}
+
+enum DepositStatus {
+  held
+  partially_applied
+  applied
+  refunded
+  forfeited
+  @@map("deposit_status")
+}
+
+enum PaymentDirection {
+  receipt
+  payment
+  refund
+  deposit_receipt
+  deposit_refund
+  order
+  @@map("payment_direction")
+}
+
+enum CashTxType {
+  opening
+  receipt
+  payment
+  deposit_receipt
+  deposit_refund
+  order
+  settlement
+  adjustment
+  @@map("cash_tx_type")
+}
+
+enum CashTxDirection {
+  in
+  out
+  @@map("cash_tx_direction")
+}
+
+enum ShiftStatus {
+  open
+  closed
+  @@map("shift_status")
+}
+
+enum HousekeepingTaskType {
+  checkout_clean
+  stayover_clean
+  deep_clean
+  inspection
+  turndown
+  other
+  @@map("housekeeping_task_type")
+}
+
+enum HousekeepingStatus {
+  pending
+  in_progress
+  done
+  cancelled
+  @@map("housekeeping_status")
+}
+
+enum PriorityLevel {
+  low
+  medium
+  high
+  urgent
+  @@map("priority_level")
+}
+
+enum MaintenanceStatus {
+  open
+  in_progress
+  resolved
+  closed
+  @@map("maintenance_status")
+}
+
+enum LogStatus {
+  success
+  failed
+  pending
+  @@map("log_status")
+}
+
+enum NotificationStatus {
+  pending
+  sent
+  failed
+  read
+  cancelled
+  @@map("notification_status")
+}
+
+enum OutboxStatus {
+  pending
+  processing
+  processed
+  failed
+  @@map("outbox_status")
+}
+
+// ───────────────────────────── 0002 ACCESS ─────────────────────────────
+
+model Tenant {
+  id                String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  name_ar           String
+  name_en           String?
+  slug              String    @unique @db.Citext
+  email             String?   @db.Citext
+  phone             String?
+  vat_number        String?
+  cr_number         String?
+  logo_url          String?
+  status            String    @default("active")
+  default_currency  String    @default("SAR") @db.Char(3)
+  default_locale    String    @default("ar")
+  timezone          String    @default("Asia/Riyadh")
+  hijri_enabled     Boolean   @default(true)
+  enforce_2fa       Boolean   @default(false)
+  subscription_plan String?
+  trial_ends_at     DateTime? @db.Timestamptz(6)
+  settings          Json      @default("{}")
+  created_at        DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime  @default(now()) @db.Timestamptz(6)
+  created_by        String?   @db.Uuid
+  updated_by        String?   @db.Uuid
+  deleted_at        DateTime? @db.Timestamptz(6)
+  version           Int       @default(1)
+
+  @@map("tenants")
+}
+
+model Branch {
+  id             String      @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id      String      @db.Uuid
+  name_ar        String
+  name_en        String?
+  code           String
+  branch_type    BranchType  @default(hotel)
+  vat_number     String?
+  cr_number      String?
+  phone          String?
+  email          String?     @db.Citext
+  address        String?
+  city           String?
+  country        String      @default("SA") @db.Char(2)
+  timezone       String      @default("Asia/Riyadh")
+  currency       String      @default("SAR") @db.Char(3)
+  check_in_time  DateTime    @default(dbgenerated("'14:00:00'::time without time zone")) @db.Time(6)
+  check_out_time DateTime    @default(dbgenerated("'12:00:00'::time without time zone")) @db.Time(6)
+  is_active      Boolean     @default(true)
+  is_default     Boolean     @default(false)
+  settings       Json        @default("{}")
+  created_at     DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime    @default(now()) @db.Timestamptz(6)
+  created_by     String?     @db.Uuid
+  updated_by     String?     @db.Uuid
+  deleted_at     DateTime?   @db.Timestamptz(6)
+  version        Int         @default(1)
+
+  @@map("branches")
+}
+
+model User {
+  id                          String     @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id                   String     @db.Uuid
+  branch_id                   String?    @db.Uuid
+  email                       String     @db.Citext
+  phone                       String?
+  full_name_ar                String
+  full_name_en                String?
+  password_hash               String
+  status                      UserStatus @default(active)
+  is_owner                    Boolean    @default(false)
+  must_change_password        Boolean    @default(false)
+  preferred_locale            String     @default("ar")
+  preferred_theme             String     @default("system")
+  avatar_url                  String?
+  two_factor_enabled          Boolean    @default(false)
+  two_factor_secret_encrypted String?
+  two_factor_recovery_hashes  Json       @default("[]")
+  last_login_at               DateTime?  @db.Timestamptz(6)
+  failed_login_attempts       Int        @default(0) @db.SmallInt
+  locked_until                DateTime?  @db.Timestamptz(6)
+  created_at                  DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at                  DateTime   @default(now()) @db.Timestamptz(6)
+  created_by                  String?    @db.Uuid
+  updated_by                  String?    @db.Uuid
+  deleted_at                  DateTime?  @db.Timestamptz(6)
+  version                     Int        @default(1)
+
+  @@map("users")
+}
+
+model Role {
+  id                   String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id            String    @db.Uuid
+  code                 String
+  name_ar              String
+  name_en              String?
+  description          String?
+  is_system            Boolean   @default(false)
+  max_discount_percent Decimal   @default(0) @db.Decimal(5, 2)
+  max_discount_amount  Decimal   @default(0) @db.Decimal(14, 2)
+  created_at           DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime  @default(now()) @db.Timestamptz(6)
+  created_by           String?   @db.Uuid
+  updated_by           String?   @db.Uuid
+  deleted_at           DateTime? @db.Timestamptz(6)
+  version              Int       @default(1)
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  code        String   @unique
+  module      String
+  resource    String
+  action      String
+  name_ar     String
+  name_en     String
+  description String?
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  id            String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id     String    @db.Uuid
+  role_id       String    @db.Uuid
+  permission_id String    @db.Uuid
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime  @default(now()) @db.Timestamptz(6)
+  created_by    String?   @db.Uuid
+  updated_by    String?   @db.Uuid
+  deleted_at    DateTime? @db.Timestamptz(6)
+  version       Int       @default(1)
+
+  @@map("role_permissions")
+}
+
+model UserBranchRole {
+  id           String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id    String    @db.Uuid
+  user_id      String    @db.Uuid
+  branch_id    String    @db.Uuid
+  role_id      String    @db.Uuid
+  all_branches Boolean   @default(false)
+  is_primary   Boolean   @default(false)
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime  @default(now()) @db.Timestamptz(6)
+  created_by   String?   @db.Uuid
+  updated_by   String?   @db.Uuid
+  deleted_at   DateTime? @db.Timestamptz(6)
+  version      Int       @default(1)
+
+  @@map("user_branch_roles")
+}
+
+model Session {
+  id                 String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id          String    @db.Uuid
+  user_id            String    @db.Uuid
+  refresh_token_hash String    @unique
+  family_id          String    @db.Uuid
+  user_agent         String?
+  ip                 String?   @db.Inet
+  device_name        String?
+  expires_at         DateTime  @db.Timestamptz(6)
+  last_used_at       DateTime? @db.Timestamptz(6)
+  revoked_at         DateTime? @db.Timestamptz(6)
+  revoked_reason     String?
+  revoked_by         String?   @db.Uuid
+  stage              String    @default("2fa_pending")
+  created_at         DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime  @default(now()) @db.Timestamptz(6)
+  created_by         String?   @db.Uuid
+  updated_by         String?   @db.Uuid
+  deleted_at         DateTime? @db.Timestamptz(6)
+  version            Int       @default(1)
+
+  @@map("sessions")
+}
+
+model ApiKey {
+  id           String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id    String    @db.Uuid
+  branch_id    String?   @db.Uuid
+  name         String
+  key_prefix   String
+  key_hash     String    @unique
+  scopes       Json      @default("[]")
+  is_active    Boolean   @default(true)
+  last_used_at DateTime? @db.Timestamptz(6)
+  expires_at   DateTime? @db.Timestamptz(6)
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime  @default(now()) @db.Timestamptz(6)
+  created_by   String?   @db.Uuid
+  updated_by   String?   @db.Uuid
+  deleted_at   DateTime? @db.Timestamptz(6)
+  version      Int       @default(1)
+
+  @@map("api_keys")
+}
+
+// ───────────────────────────── 0003 PROPERTY ─────────────────────────────
+
+model Building {
+  id           String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id    String    @db.Uuid
+  branch_id    String    @db.Uuid
+  name_ar      String
+  name_en      String?
+  code         String
+  floors_count Int       @default(1) @db.SmallInt
+  description  String?
+  is_active    Boolean   @default(true)
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime  @default(now()) @db.Timestamptz(6)
+  created_by   String?   @db.Uuid
+  updated_by   String?   @db.Uuid
+  deleted_at   DateTime? @db.Timestamptz(6)
+  version      Int       @default(1)
+
+  @@map("buildings")
+}
+
+model Floor {
+  id           String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id    String    @db.Uuid
+  branch_id    String    @db.Uuid
+  building_id  String    @db.Uuid
+  floor_number Int
+  name         String?
+  description  String?
+  is_active    Boolean   @default(true)
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime  @default(now()) @db.Timestamptz(6)
+  created_by   String?   @db.Uuid
+  updated_by   String?   @db.Uuid
+  deleted_at   DateTime? @db.Timestamptz(6)
+  version      Int       @default(1)
+
+  @@map("floors")
+}
+
+model UnitType {
+  id                 String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id          String    @db.Uuid
+  branch_id          String    @db.Uuid
+  code               String
+  name_ar            String
+  name_en            String?
+  description        String?
+  area_sqm           Decimal?  @db.Decimal(8, 2)
+  bedrooms           Int       @default(1) @db.SmallInt
+  bathrooms          Int       @default(1) @db.SmallInt
+  max_guests         Int       @default(2) @db.SmallInt
+  base_guests        Int       @default(1) @db.SmallInt
+  base_price_daily   Decimal   @default(0) @db.Decimal(14, 2)
+  base_price_monthly Decimal?  @db.Decimal(14, 2)
+  base_price_yearly  Decimal?  @db.Decimal(14, 2)
+  extra_guest_price  Decimal   @default(0) @db.Decimal(14, 2)
+  beds               Int       @default(1) @db.SmallInt
+  images             Json      @default("[]")
+  sort_order         Int       @default(0) @db.SmallInt
+  is_active          Boolean   @default(true)
+  created_at         DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime  @default(now()) @db.Timestamptz(6)
+  created_by         String?   @db.Uuid
+  updated_by         String?   @db.Uuid
+  deleted_at         DateTime? @db.Timestamptz(6)
+  version            Int       @default(1)
+
+  @@map("unit_types")
+}
+
+model Unit {
+  id                  String     @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id           String     @db.Uuid
+  branch_id           String     @db.Uuid
+  building_id         String     @db.Uuid
+  floor_id            String     @db.Uuid
+  unit_type_id        String     @db.Uuid
+  code                String
+  name                String?
+  status              UnitStatus @default(vacant_clean)
+  cleaning_status     CleaningStatus @default(clean)
+  cleaning_updated_at DateTime?  @db.Timestamptz(6)
+  flags               Json       @default("{}")
+  needs_maintenance   Boolean    @default(false)
+  is_active           Boolean    @default(true)
+  is_smoking          Boolean    @default(false)
+  max_guests          Int?       @db.SmallInt
+  notes               String?
+  sort_order          Int        @default(0)
+  out_of_order_reason String?
+  out_of_order_until  DateTime?  @db.Timestamptz(6)
+  created_at          DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime   @default(now()) @db.Timestamptz(6)
+  created_by          String?    @db.Uuid
+  updated_by          String?    @db.Uuid
+  deleted_at          DateTime?  @db.Timestamptz(6)
+  version             Int        @default(1)
+
+  @@map("units")
+}
+
+model UnitStatusHistory {
+  id             String     @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id      String     @db.Uuid
+  branch_id      String     @db.Uuid
+  unit_id        String     @db.Uuid
+  from_status    UnitStatus?
+  to_status      UnitStatus
+  reason         String?
+  reference_type String?
+  reference_id   String?    @db.Uuid
+  changed_by     String?    @db.Uuid
+  changed_at     DateTime   @default(now()) @db.Timestamptz(6)
+  created_at     DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime   @default(now()) @db.Timestamptz(6)
+  created_by     String?    @db.Uuid
+  updated_by     String?    @db.Uuid
+  deleted_at     DateTime?  @db.Timestamptz(6)
+  version        Int        @default(1)
+
+  @@map("unit_status_history")
+}
+
+model Amenity {
+  id         String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id  String    @db.Uuid
+  code       String
+  name_ar    String
+  name_en    String?
+  icon       String?
+  is_active  Boolean   @default(true)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at DateTime  @default(now()) @db.Timestamptz(6)
+  created_by String?   @db.Uuid
+  updated_by String?   @db.Uuid
+  deleted_at DateTime? @db.Timestamptz(6)
+  version    Int       @default(1)
+
+  @@map("amenities")
+}
+
+model UnitAmenity {
+  id         String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id  String    @db.Uuid
+  branch_id  String    @db.Uuid
+  unit_id    String    @db.Uuid
+  amenity_id String    @db.Uuid
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at DateTime  @default(now()) @db.Timestamptz(6)
+  created_by String?   @db.Uuid
+  updated_by String?   @db.Uuid
+  deleted_at DateTime? @db.Timestamptz(6)
+  version    Int       @default(1)
+
+  @@map("unit_amenities")
+}
+
+model UnitTypeAmenity {
+  id           String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id    String    @db.Uuid
+  branch_id    String    @db.Uuid
+  unit_type_id String    @db.Uuid
+  amenity_id   String    @db.Uuid
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime  @default(now()) @db.Timestamptz(6)
+  created_by   String?   @db.Uuid
+  updated_by   String?   @db.Uuid
+  deleted_at   DateTime? @db.Timestamptz(6)
+  version      Int       @default(1)
+
+  @@map("unit_type_amenities")
+}
+
+// ───────────────────────────── 0004 PRICING ─────────────────────────────
+
+model TaxProfile {
+  id                 String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id          String    @db.Uuid
+  branch_id          String    @db.Uuid
+  name               String
+  vat_number         String?
+  vat_rate           Decimal   @default(15.00) @db.Decimal(5, 2)
+  prices_include_vat Boolean   @default(false)
+  rounding_mode      String    @default("half_up")
+  extra_fee_name     String?
+  extra_fee_type     String    @default("none")
+  extra_fee_value    Decimal   @default(0) @db.Decimal(14, 2)
+  extra_fee_taxable  Boolean   @default(true)
+  extra_fee_min_nights Int     @default(1) @db.SmallInt
+  is_default         Boolean   @default(false)
+  is_active          Boolean   @default(true)
+  created_at         DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime  @default(now()) @db.Timestamptz(6)
+  created_by         String?   @db.Uuid
+  updated_by         String?   @db.Uuid
+  deleted_at         DateTime? @db.Timestamptz(6)
+  version            Int       @default(1)
+
+  @@map("tax_profiles")
+}
+
+model RatePlan {
+  id                String     @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id         String     @db.Uuid
+  branch_id         String     @db.Uuid
+  unit_type_id      String     @db.Uuid
+  code              String
+  name_ar           String
+  name_en           String?
+  rental_mode       RentalMode @default(daily)
+  base_price        Decimal    @default(0) @db.Decimal(14, 2)
+  weekly_price      Decimal?   @db.Decimal(14, 2)
+  monthly_price     Decimal?   @db.Decimal(14, 2)
+  yearly_price      Decimal?   @db.Decimal(14, 2)
+  weekend_price     Decimal?   @db.Decimal(14, 2)
+  weekend_days      Int[]      @default([4, 5]) @db.SmallInt
+  company_id        String?    @db.Uuid
+  company_contract_id String?  @db.Uuid
+  extra_guest_price Decimal    @default(0) @db.Decimal(14, 2)
+  min_nights        Int        @default(1) @db.SmallInt
+  valid_from        DateTime?  @db.Date
+  valid_to          DateTime?  @db.Date
+  is_active         Boolean    @default(true)
+  created_at        DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime   @default(now()) @db.Timestamptz(6)
+  created_by        String?    @db.Uuid
+  updated_by        String?    @db.Uuid
+  deleted_at        DateTime?  @db.Timestamptz(6)
+  version           Int        @default(1)
+
+  @@map("rate_plans")
+}
+
+model Season {
+  id               String       @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id        String       @db.Uuid
+  branch_id        String       @db.Uuid
+  name             String
+  start_date       DateTime     @db.Date
+  end_date         DateTime     @db.Date
+  adjustment_type  DiscountType @default(percent)
+  adjustment_value Decimal      @db.Decimal(14, 2)
+  adjustment_amount_type Boolean @default(false)
+  weekend_adjustment_value Decimal @default(0) @db.Decimal(14, 2)
+  weekend_days     Int[]        @default([4, 5]) @db.SmallInt
+  unit_type_id     String?      @db.Uuid
+  priority         Int          @default(0) @db.SmallInt
+  is_active        Boolean      @default(true)
+  created_at       DateTime     @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime     @default(now()) @db.Timestamptz(6)
+  created_by       String?      @db.Uuid
+  updated_by       String?      @db.Uuid
+  deleted_at       DateTime?    @db.Timestamptz(6)
+  version          Int          @default(1)
+
+  @@map("seasons")
+}
+
+model Promotion {
+  id             String       @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id      String       @db.Uuid
+  branch_id      String       @db.Uuid
+  code           String
+  name_ar        String
+  name_en        String?
+  discount_type  DiscountType @default(percent)
+  discount_value Decimal      @db.Decimal(14, 2)
+  min_nights     Int          @default(1) @db.SmallInt
+  max_discount   Decimal?     @db.Decimal(14, 2)
+  starts_at      DateTime?    @db.Timestamptz(6)
+  ends_at        DateTime?    @db.Timestamptz(6)
+  is_active      Boolean      @default(true)
+  created_at     DateTime     @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime     @default(now()) @db.Timestamptz(6)
+  created_by     String?      @db.Uuid
+  updated_by     String?      @db.Uuid
+  deleted_at     DateTime?    @db.Timestamptz(6)
+  version        Int          @default(1)
+
+  @@map("promotions")
+}
+
+// ───────────────────────────── 0005 REFERENCE ─────────────────────────────
+
+model LookupSource {
+  id         String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id  String    @db.Uuid
+  code       String
+  name_ar    String
+  name_en    String?
+  is_active  Boolean   @default(true)
+  sort_order Int       @default(0) @db.SmallInt
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at DateTime  @default(now()) @db.Timestamptz(6)
+  created_by String?   @db.Uuid
+  updated_by String?   @db.Uuid
+  deleted_at DateTime? @db.Timestamptz(6)
+  version    Int       @default(1)
+
+  @@map("lookup_sources")
+}
+
+model LookupPurpose {
+  id         String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id  String    @db.Uuid
+  code       String
+  name_ar    String
+  name_en    String?
+  is_active  Boolean   @default(true)
+  sort_order Int       @default(0) @db.SmallInt
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at DateTime  @default(now()) @db.Timestamptz(6)
+  created_by String?   @db.Uuid
+  updated_by String?   @db.Uuid
+  deleted_at DateTime? @db.Timestamptz(6)
+  version    Int       @default(1)
+
+  @@map("lookup_purposes")
+}
+
+model PaymentMethod {
+  id                 String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id          String    @db.Uuid
+  code               String
+  name_ar            String
+  name_en            String?
+  kind               String    @default("other")
+  requires_reference Boolean   @default(false)
+  is_credit          Boolean   @default(false)
+  is_active          Boolean   @default(true)
+  sort_order         Int       @default(0) @db.SmallInt
+  created_at         DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime  @default(now()) @db.Timestamptz(6)
+  created_by         String?   @db.Uuid
+  updated_by         String?   @db.Uuid
+  deleted_at         DateTime? @db.Timestamptz(6)
+  version            Int       @default(1)
+
+  @@map("payment_methods")
+}
+
+model MessageTemplate {
+  id         String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id  String    @db.Uuid
+  code       String
+  channel    String    @default("sms")
+  name       String
+  subject    String?
+  body       String
+  is_active  Boolean   @default(true)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at DateTime  @default(now()) @db.Timestamptz(6)
+  created_by String?   @db.Uuid
+  updated_by String?   @db.Uuid
+  deleted_at DateTime? @db.Timestamptz(6)
+  version    Int       @default(1)
+
+  @@map("message_templates")
+}
+
+model Setting {
+  id          String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id   String    @db.Uuid
+  branch_id   String?   @db.Uuid
+  key         String
+  value       Json
+  description String?
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime  @default(now()) @db.Timestamptz(6)
+  created_by  String?   @db.Uuid
+  updated_by  String?   @db.Uuid
+  deleted_at  DateTime? @db.Timestamptz(6)
+  version     Int       @default(1)
+
+  @@map("settings")
+}
+
+model DocumentSequence {
+  id          String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id   String    @db.Uuid
+  branch_id   String    @db.Uuid
+  doc_type    String
+  period_key  String
+  last_number BigInt    @default(0)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime  @default(now()) @db.Timestamptz(6)
+  created_by  String?   @db.Uuid
+  updated_by  String?   @db.Uuid
+  deleted_at  DateTime? @db.Timestamptz(6)
+  version     Int       @default(1)
+
+  @@unique([branch_id, doc_type, period_key])
+  @@map("document_sequences")
+}
+
+// ───────────────────────────── 0006 CRM ─────────────────────────────
+
+model Guest {
+  id                  String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id           String    @db.Uuid
+  first_name_ar       String
+  father_name_ar      String?
+  grandfather_name_ar String?
+  family_name_ar      String
+  first_name_en       String?
+  father_name_en      String?
+  grandfather_name_en String?
+  family_name_en      String?
+  gender              Gender?
+  birth_date          DateTime? @db.Date
+  birth_date_hijri    String?
+  guest_class         String    @default("regular")
+  nationality         String?   @db.Char(2)
+  guest_type          GuestType @default(citizen)
+  phone_country_code  String    @default("+966")
+  phone               String?
+  work_phone          String?
+  email               String?   @db.Citext
+  address             String?
+  city                String?
+  country             String    @default("SA") @db.Char(2)
+  plate_number        String?
+  photo_url           String?
+  notes               String?
+  tags                String[]  @default([])
+  created_at          DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime  @default(now()) @db.Timestamptz(6)
+  created_by          String?   @db.Uuid
+  updated_by          String?   @db.Uuid
+  deleted_at          DateTime? @db.Timestamptz(6)
+  version             Int       @default(1)
+
+  @@map("guests")
+}
+
+model GuestIdentity {
+  id                  String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id           String    @db.Uuid
+  guest_id            String    @db.Uuid
+  id_type             IdType
+  id_number_encrypted String
+  id_number_hash      String
+  id_number_last4     String
+  id_version          String?
+  issuing_country     String?   @db.Char(2)
+  issue_date          DateTime? @db.Date
+  issue_date_hijri    String?
+  expiry_date         DateTime? @db.Date
+  expiry_date_hijri   String?
+  is_primary          Boolean   @default(false)
+  created_at          DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime  @default(now()) @db.Timestamptz(6)
+  created_by          String?   @db.Uuid
+  updated_by          String?   @db.Uuid
+  deleted_at          DateTime? @db.Timestamptz(6)
+  version             Int       @default(1)
+
+  @@map("guest_identities")
+}
+
+model Company {
+  id                 String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id          String    @db.Uuid
+  code               String
+  name_ar            String
+  name_en            String?
+  cr_number          String?
+  vat_number         String?
+  contact_person     String?
+  phone              String?
+  email              String?   @db.Citext
+  address            String?
+  credit_limit       Decimal   @default(0) @db.Decimal(14, 2)
+  payment_terms_days Int       @default(0) @db.SmallInt
+  status             String    @default("active")
+  notes              String?
+  created_at         DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime  @default(now()) @db.Timestamptz(6)
+  created_by         String?   @db.Uuid
+  updated_by         String?   @db.Uuid
+  deleted_at         DateTime? @db.Timestamptz(6)
+  version            Int       @default(1)
+
+  @@map("companies")
+}
+
+model CompanyContract {
+  id                 String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id          String        @db.Uuid
+  branch_id          String?       @db.Uuid
+  company_id         String        @db.Uuid
+  contract_number    String
+  title              String?
+  start_date         DateTime      @db.Date
+  end_date           DateTime      @db.Date
+  discount_type      DiscountType?
+  discount_value     Decimal?      @db.Decimal(14, 2)
+  special_rates      Json          @default("{}")
+  credit_limit       Decimal?      @db.Decimal(14, 2)
+  payment_terms_days Int?          @db.SmallInt
+  status             String        @default("active")
+  document_url       String?
+  notes              String?
+  created_at         DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime      @default(now()) @db.Timestamptz(6)
+  created_by         String?       @db.Uuid
+  updated_by         String?       @db.Uuid
+  deleted_at         DateTime?     @db.Timestamptz(6)
+  version            Int           @default(1)
+
+  @@map("company_contracts")
+}
+
+model Blacklist {
+  id             String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id      String    @db.Uuid
+  branch_id      String?   @db.Uuid
+  guest_id       String?   @db.Uuid
+  id_number_hash String?
+  phone          String?
+  full_name      String?
+  reason         String
+  level          String    @default("warning")
+  starts_at      DateTime? @db.Timestamptz(6)
+  ends_at        DateTime? @db.Timestamptz(6)
+  is_active      Boolean   @default(true)
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime  @default(now()) @db.Timestamptz(6)
+  created_by     String?   @db.Uuid
+  updated_by     String?   @db.Uuid
+  deleted_at     DateTime? @db.Timestamptz(6)
+  version        Int       @default(1)
+
+  @@map("blacklist")
+}
+
+// ───────────────────────────── 0007 FRONTDESK ─────────────────────────────
+
+model Reservation {
+  id                   String            @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id            String            @db.Uuid
+  branch_id            String            @db.Uuid
+  reservation_number   BigInt
+  booking_type         String            @default("individual")
+  status               ReservationStatus @default(tentative)
+  source_id            String?           @db.Uuid
+  external_source_ref  String?
+  purpose_id           String?           @db.Uuid
+  rental_mode          RentalMode        @default(daily)
+  check_in             DateTime          @db.Timestamptz(6)
+  check_out            DateTime          @db.Timestamptz(6)
+  nights               Int
+  adults               Int               @default(1) @db.SmallInt
+  children             Int               @default(0) @db.SmallInt
+  auto_extend          Boolean           @default(false)
+  end_date             DateTime?         @db.Date
+  end_date_hijri       String?
+  guest_id             String?           @db.Uuid
+  company_id           String?           @db.Uuid
+  contract_id          String?           @db.Uuid
+  currency             String            @default("SAR") @db.Char(3)
+  room_total           Decimal           @default(0) @db.Decimal(14, 2)
+  services_total       Decimal           @default(0) @db.Decimal(14, 2)
+  discount_type        DiscountType?
+  discount_value       Decimal?          @db.Decimal(14, 2)
+  discount_amount      Decimal           @default(0) @db.Decimal(14, 2)
+  penalty_total        Decimal           @default(0) @db.Decimal(14, 2)
+  subtotal             Decimal           @default(0) @db.Decimal(14, 2)
+  tax_amount           Decimal           @default(0) @db.Decimal(14, 2)
+  total_amount         Decimal           @default(0) @db.Decimal(14, 2)
+  paid_amount          Decimal           @default(0) @db.Decimal(14, 2)
+  balance              Decimal           @default(0) @db.Decimal(14, 2)
+  discount_approved_by String?           @db.Uuid
+  notes                String?
+  cancellation_reason  String?
+  cancelled_at         DateTime?         @db.Timestamptz(6)
+  cancelled_by         String?           @db.Uuid
+  checked_in_at        DateTime?         @db.Timestamptz(6)
+  checked_out_at       DateTime?         @db.Timestamptz(6)
+  created_at           DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime          @default(now()) @db.Timestamptz(6)
+  created_by           String?           @db.Uuid
+  updated_by           String?           @db.Uuid
+  deleted_at           DateTime?         @db.Timestamptz(6)
+  version              Int               @default(1)
+
+  @@map("reservations")
+}
+
+model ReservationUnit {
+  id             String                @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id      String                @db.Uuid
+  branch_id      String                @db.Uuid
+  reservation_id String                @db.Uuid
+  unit_id        String                @db.Uuid
+  guest_id       String?               @db.Uuid
+  status         ReservationUnitStatus @default(reserved)
+  rental_mode    RentalMode            @default(daily)
+  check_in       DateTime              @db.Timestamptz(6)
+  check_out      DateTime              @db.Timestamptz(6)
+  nights         Int                   @default(1)
+  rate           Decimal               @default(0) @db.Decimal(14, 2)
+  adults         Int                   @default(1) @db.SmallInt
+  children       Int                   @default(0) @db.SmallInt
+  discount_amount Decimal              @default(0) @db.Decimal(14, 2)
+  notes          String?
+  checked_in_at  DateTime?             @db.Timestamptz(6)
+  checked_out_at DateTime?             @db.Timestamptz(6)
+  created_at     DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime              @default(now()) @db.Timestamptz(6)
+  created_by     String?               @db.Uuid
+  updated_by     String?               @db.Uuid
+  deleted_at     DateTime?             @db.Timestamptz(6)
+  version        Int                   @default(1)
+
+  @@map("reservation_units")
+}
+
+model ReservationGuest {
+  id                  String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id           String    @db.Uuid
+  branch_id           String    @db.Uuid
+  reservation_id      String    @db.Uuid
+  reservation_unit_id String?   @db.Uuid
+  guest_id            String    @db.Uuid
+  guest_role          String    @default("companion")
+  is_primary          Boolean   @default(false)
+  created_at          DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime  @default(now()) @db.Timestamptz(6)
+  created_by          String?   @db.Uuid
+  updated_by          String?   @db.Uuid
+  deleted_at          DateTime? @db.Timestamptz(6)
+  version             Int       @default(1)
+
+  @@map("reservation_guests")
+}
+
+model Stay {
+  id                  String     @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id           String     @db.Uuid
+  branch_id           String     @db.Uuid
+  reservation_id      String     @db.Uuid
+  reservation_unit_id String     @db.Uuid
+  unit_id             String     @db.Uuid
+  guest_id            String?    @db.Uuid
+  status              StayStatus @default(in_house)
+  actual_check_in     DateTime   @default(now()) @db.Timestamptz(6)
+  expected_check_out  DateTime   @db.Timestamptz(6)
+  actual_check_out    DateTime?  @db.Timestamptz(6)
+  adults              Int        @default(1) @db.SmallInt
+  children            Int        @default(0) @db.SmallInt
+  notes               String?
+  checked_in_by       String?    @db.Uuid
+  checked_out_by      String?    @db.Uuid
+  created_at          DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime   @default(now()) @db.Timestamptz(6)
+  created_by          String?    @db.Uuid
+  updated_by          String?    @db.Uuid
+  deleted_at          DateTime?  @db.Timestamptz(6)
+  version             Int        @default(1)
+
+  @@map("stays")
+}
+
+model StayExtension {
+  id             String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id      String    @db.Uuid
+  branch_id      String    @db.Uuid
+  stay_id        String    @db.Uuid
+  old_check_out  DateTime  @db.Timestamptz(6)
+  new_check_out  DateTime  @db.Timestamptz(6)
+  extra_amount   Decimal   @default(0) @db.Decimal(14, 2)
+  reason         String?
+  approved_by    String?   @db.Uuid
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime  @default(now()) @db.Timestamptz(6)
+  created_by     String?   @db.Uuid
+  updated_by     String?   @db.Uuid
+  deleted_at     DateTime? @db.Timestamptz(6)
+  version        Int       @default(1)
+
+  @@map("stay_extensions")
+}
+
+// ───────────────────────────── 0008 BILLING ─────────────────────────────
+
+model Folio {
+  id             String      @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id      String      @db.Uuid
+  branch_id      String      @db.Uuid
+  folio_number   BigInt
+  reservation_id String?     @db.Uuid
+  guest_id       String?     @db.Uuid
+  company_id     String?     @db.Uuid
+  status         FolioStatus @default(open)
+  currency       String      @default("SAR") @db.Char(3)
+  total_charges  Decimal     @default(0) @db.Decimal(14, 2)
+  total_payments Decimal     @default(0) @db.Decimal(14, 2)
+  total_discounts Decimal    @default(0) @db.Decimal(14, 2)
+  balance        Decimal     @default(0) @db.Decimal(14, 2)
+  closed_at      DateTime?   @db.Timestamptz(6)
+  closed_by      String?     @db.Uuid
+  created_at     DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime    @default(now()) @db.Timestamptz(6)
+  created_by     String?     @db.Uuid
+  updated_by     String?     @db.Uuid
+  deleted_at     DateTime?   @db.Timestamptz(6)
+  version        Int         @default(1)
+
+  @@map("folios")
+}
+
+model FolioItem {
+  id              String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id       String        @db.Uuid
+  branch_id       String        @db.Uuid
+  folio_id        String        @db.Uuid
+  item_type       FolioItemType
+  description     String
+  quantity        Decimal       @default(1) @db.Decimal(10, 2)
+  unit_price      Decimal       @default(0) @db.Decimal(14, 2)
+  discount_amount Decimal       @default(0) @db.Decimal(14, 2)
+  tax_rate        Decimal       @default(0) @db.Decimal(5, 2)
+  tax_amount      Decimal       @default(0) @db.Decimal(14, 2)
+  line_total      Decimal       @db.Decimal(14, 2)
+  source_table    String?
+  source_id       String?       @db.Uuid
+  service_date    DateTime?     @db.Date
+  posted_at       DateTime      @default(now()) @db.Timestamptz(6)
+  posted_by       String?       @db.Uuid
+  is_voided       Boolean       @default(false)
+  voided_by       String?       @db.Uuid
+  voided_at       DateTime?     @db.Timestamptz(6)
+  notes           String?
+  created_at      DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime      @default(now()) @db.Timestamptz(6)
+  created_by      String?       @db.Uuid
+  updated_by      String?       @db.Uuid
+  deleted_at      DateTime?     @db.Timestamptz(6)
+  version         Int           @default(1)
+
+  @@map("folio_items")
+}
+
+model Invoice {
+  id                String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id         String        @db.Uuid
+  branch_id         String        @db.Uuid
+  invoice_number    BigInt?
+  display_number    String?
+  doc_year          Int?
+  doc_seq           BigInt?
+  invoice_uuid      String        @unique @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  invoice_type      InvoiceType   @default(standard)
+  status            InvoiceStatus @default(draft)
+  einvoice_status   EinvoiceStatus @default(not_submitted)
+  folio_id          String?       @db.Uuid
+  reservation_id    String?       @db.Uuid
+  guest_id          String?       @db.Uuid
+  company_id        String?       @db.Uuid
+  issue_date        DateTime?     @db.Timestamptz(6)
+  supply_date       DateTime?     @db.Date
+  due_date          DateTime?     @db.Date
+  currency          String        @default("SAR") @db.Char(3)
+  seller_name       String
+  seller_vat_number String
+  seller_address    String?
+  buyer_name        String?
+  buyer_vat_number  String?
+  buyer_address     String?
+  buyer_id_type     String?
+  buyer_id_number   String?
+  subtotal          Decimal       @default(0) @db.Decimal(14, 2)
+  discount_total    Decimal       @default(0) @db.Decimal(14, 2)
+  tax_total         Decimal       @default(0) @db.Decimal(14, 2)
+  total             Decimal       @default(0) @db.Decimal(14, 2)
+  paid_amount       Decimal       @default(0) @db.Decimal(14, 2)
+  qr_code           String?
+  xml_hash          String?
+  zatca_response    Json?
+  notes             String?
+  issued_by         String?       @db.Uuid
+  issued_at         DateTime?     @db.Timestamptz(6)
+  created_at        DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime      @default(now()) @db.Timestamptz(6)
+  created_by        String?       @db.Uuid
+  updated_by        String?       @db.Uuid
+  deleted_at        DateTime?     @db.Timestamptz(6)
+  version           Int           @default(1)
+
+  @@map("invoices")
+}
+
+model InvoiceLine {
+  id                   String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id            String    @db.Uuid
+  branch_id            String    @db.Uuid
+  invoice_id           String    @db.Uuid
+  line_number          Int       @db.SmallInt
+  description          String
+  quantity             Decimal   @default(1) @db.Decimal(10, 2)
+  unit_price           Decimal   @default(0) @db.Decimal(14, 2)
+  discount_amount      Decimal   @default(0) @db.Decimal(14, 2)
+  tax_rate             Decimal   @default(15.00) @db.Decimal(5, 2)
+  tax_amount           Decimal   @default(0) @db.Decimal(14, 2)
+  line_total           Decimal   @db.Decimal(14, 2)
+  line_total_with_tax  Decimal   @db.Decimal(14, 2)
+  source_folio_item_id String?   @db.Uuid
+  created_at           DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime  @default(now()) @db.Timestamptz(6)
+  created_by           String?   @db.Uuid
+  updated_by           String?   @db.Uuid
+  deleted_at           DateTime? @db.Timestamptz(6)
+  version              Int       @default(1)
+
+  @@map("invoice_lines")
+}
+
+model CreditNote {
+  id             String         @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id      String         @db.Uuid
+  branch_id      String         @db.Uuid
+  note_number    BigInt
+  note_uuid      String         @unique @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  note_type      CreditNoteType @default(credit)
+  invoice_id     String         @db.Uuid
+  invoice_number BigInt
+  reason         String
+  subtotal       Decimal        @default(0) @db.Decimal(14, 2)
+  tax_total      Decimal        @default(0) @db.Decimal(14, 2)
+  total          Decimal        @default(0) @db.Decimal(14, 2)
+  currency       String         @default("SAR") @db.Char(3)
+  qr_code        String?
+  xml_hash       String?
+  issued_at      DateTime       @default(now()) @db.Timestamptz(6)
+  issued_by      String?        @db.Uuid
+  created_at     DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime       @default(now()) @db.Timestamptz(6)
+  created_by     String?        @db.Uuid
+  updated_by     String?        @db.Uuid
+  deleted_at     DateTime?      @db.Timestamptz(6)
+  version        Int            @default(1)
+
+  @@map("credit_notes")
+}
+
+model CashBox {
+  id              String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id       String    @db.Uuid
+  branch_id       String    @db.Uuid
+  code            String
+  name_ar         String
+  name_en         String?
+  opening_balance Decimal   @default(0) @db.Decimal(14, 2)
+  current_balance Decimal   @default(0) @db.Decimal(14, 2)
+  is_active       Boolean   @default(true)
+  created_at      DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime  @default(now()) @db.Timestamptz(6)
+  created_by      String?   @db.Uuid
+  updated_by      String?   @db.Uuid
+  deleted_at      DateTime? @db.Timestamptz(6)
+  version         Int       @default(1)
+
+  @@map("cash_boxes")
+}
+
+model Shift {
+  id               String      @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id        String      @db.Uuid
+  branch_id        String      @db.Uuid
+  cash_box_id      String      @db.Uuid
+  user_id          String      @db.Uuid
+  shift_number     BigInt
+  status           ShiftStatus @default(open)
+  opened_at        DateTime    @default(now()) @db.Timestamptz(6)
+  opening_balance  Decimal     @default(0) @db.Decimal(14, 2)
+  closed_at        DateTime?   @db.Timestamptz(6)
+  closing_expected Decimal?    @db.Decimal(14, 2)
+  closing_actual   Decimal?    @db.Decimal(14, 2)
+  difference       Decimal?    @db.Decimal(14, 2)
+  notes            String?
+  created_at       DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime    @default(now()) @db.Timestamptz(6)
+  created_by       String?     @db.Uuid
+  updated_by       String?     @db.Uuid
+  deleted_at       DateTime?   @db.Timestamptz(6)
+  version          Int         @default(1)
+
+  @@map("shifts")
+}
+
+model Deposit {
+  id                String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id         String        @db.Uuid
+  branch_id         String        @db.Uuid
+  reservation_id    String        @db.Uuid
+  stay_id           String?       @db.Uuid
+  guest_id          String?       @db.Uuid
+  payment_method_id String?       @db.Uuid
+  deposit_type      String        @default("cash")
+  amount            Decimal       @db.Decimal(14, 2)
+  applied_amount    Decimal       @default(0) @db.Decimal(14, 2)
+  refunded_amount   Decimal       @default(0) @db.Decimal(14, 2)
+  currency          String        @default("SAR") @db.Char(3)
+  status            DepositStatus @default(held)
+  received_at       DateTime      @default(now()) @db.Timestamptz(6)
+  refunded_at       DateTime?     @db.Timestamptz(6)
+  notes             String?
+  created_at        DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime      @default(now()) @db.Timestamptz(6)
+  created_by        String?       @db.Uuid
+  updated_by        String?       @db.Uuid
+  deleted_at        DateTime?     @db.Timestamptz(6)
+  version           Int           @default(1)
+
+  @@map("deposits")
+}
+
+model ReceiptVoucher {
+  id                String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id         String        @db.Uuid
+  branch_id         String        @db.Uuid
+  voucher_number    BigInt
+  display_number    String?
+  doc_year          Int?
+  doc_seq           BigInt?
+  status            VoucherStatus @default(issued)
+  payment_method_id String        @db.Uuid
+  cash_box_id       String        @db.Uuid
+  shift_id          String?       @db.Uuid
+  reservation_id    String?       @db.Uuid
+  folio_id          String?       @db.Uuid
+  invoice_id        String?       @db.Uuid
+  deposit_id        String?       @db.Uuid
+  payer_name        String
+  purpose           String?
+  amount            Decimal       @db.Decimal(14, 2)
+  currency          String        @default("SAR") @db.Char(3)
+  payment_time      DateTime      @default(now()) @db.Timestamptz(6)
+  reference_no      String?
+  notes             String?
+  received_by       String?       @db.Uuid
+  printed_count     Int           @default(0) @db.SmallInt
+  created_at        DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime      @default(now()) @db.Timestamptz(6)
+  created_by        String?       @db.Uuid
+  updated_by        String?       @db.Uuid
+  deleted_at        DateTime?     @db.Timestamptz(6)
+  version           Int           @default(1)
+
+  @@map("receipt_vouchers")
+}
+
+model Expense {
+  id                 String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id          String    @db.Uuid
+  branch_id          String    @db.Uuid
+  expense_number     BigInt
+  category           String?
+  description        String
+  amount             Decimal   @db.Decimal(14, 2)
+  currency           String    @default("SAR") @db.Char(3)
+  payment_method_id  String?   @db.Uuid
+  cash_box_id        String?   @db.Uuid
+  shift_id           String?   @db.Uuid
+  payment_voucher_id String?   @db.Uuid
+  expense_date       DateTime  @default(now()) @db.Date
+  notes              String?
+  created_at         DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime  @default(now()) @db.Timestamptz(6)
+  created_by         String?   @db.Uuid
+  updated_by         String?   @db.Uuid
+  deleted_at         DateTime? @db.Timestamptz(6)
+  version            Int       @default(1)
+
+  @@map("expenses")
+}
+
+model PaymentVoucher {
+  id                String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id         String        @db.Uuid
+  branch_id         String        @db.Uuid
+  voucher_number    BigInt
+  display_number    String?
+  doc_year          Int?
+  doc_seq           BigInt?
+  status            VoucherStatus @default(issued)
+  payment_method_id String        @db.Uuid
+  cash_box_id       String        @db.Uuid
+  shift_id          String?       @db.Uuid
+  reservation_id    String?       @db.Uuid
+  folio_id          String?       @db.Uuid
+  expense_id        String?       @db.Uuid
+  payee_name        String
+  purpose           String?
+  amount            Decimal       @db.Decimal(14, 2)
+  currency          String        @default("SAR") @db.Char(3)
+  payment_time      DateTime      @default(now()) @db.Timestamptz(6)
+  reference_no      String?
+  notes             String?
+  paid_by           String?       @db.Uuid
+  created_at        DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime      @default(now()) @db.Timestamptz(6)
+  created_by        String?       @db.Uuid
+  updated_by        String?       @db.Uuid
+  deleted_at        DateTime?     @db.Timestamptz(6)
+  version           Int           @default(1)
+
+  @@map("payment_vouchers")
+}
+
+model OrderVoucher {
+  id               String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id        String        @db.Uuid
+  branch_id        String        @db.Uuid
+  voucher_number   BigInt
+  display_number   String?
+  doc_year         Int?
+  doc_seq          BigInt?
+  status           VoucherStatus @default(issued)
+  order_type       String        @default("bank_deposit")
+  cash_box_id      String        @db.Uuid
+  shift_id         String?       @db.Uuid
+  beneficiary_name String
+  amount           Decimal       @db.Decimal(14, 2)
+  currency         String        @default("SAR") @db.Char(3)
+  order_time       DateTime      @default(now()) @db.Timestamptz(6)
+  reference_no     String?
+  notes            String?
+  issued_by        String?       @db.Uuid
+  created_at       DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime      @default(now()) @db.Timestamptz(6)
+  created_by       String?       @db.Uuid
+  updated_by       String?       @db.Uuid
+  deleted_at       DateTime?     @db.Timestamptz(6)
+  version          Int           @default(1)
+
+  @@map("order_vouchers")
+}
+
+model Payment {
+  id                String          @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id         String          @db.Uuid
+  branch_id         String          @db.Uuid
+  payment_number    BigInt
+  direction         PaymentDirection @default(receipt)
+  voucher_type      String?
+  voucher_id        String?         @db.Uuid
+  reservation_id    String?         @db.Uuid
+  folio_id          String?         @db.Uuid
+  invoice_id        String?         @db.Uuid
+  deposit_id        String?         @db.Uuid
+  payment_method_id String          @db.Uuid
+  cash_box_id       String          @db.Uuid
+  shift_id          String?         @db.Uuid
+  amount            Decimal         @db.Decimal(14, 2)
+  currency          String          @default("SAR") @db.Char(3)
+  status            String          @default("completed")
+  reference_no      String?
+  paid_at           DateTime        @default(now()) @db.Timestamptz(6)
+  notes             String?
+  received_by       String?         @db.Uuid
+  created_at        DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime        @default(now()) @db.Timestamptz(6)
+  created_by        String?         @db.Uuid
+  updated_by        String?         @db.Uuid
+  deleted_at        DateTime?       @db.Timestamptz(6)
+  version           Int             @default(1)
+
+  @@map("payments")
+}
+
+model ShiftClosing {
+  id                     String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id              String    @db.Uuid
+  branch_id              String    @db.Uuid
+  shift_id               String    @db.Uuid
+  cash_box_id            String    @db.Uuid
+  opening_balance        Decimal   @default(0) @db.Decimal(14, 2)
+  receipts_total         Decimal   @default(0) @db.Decimal(14, 2)
+  payments_total         Decimal   @default(0) @db.Decimal(14, 2)
+  deposit_receipts_total Decimal   @default(0) @db.Decimal(14, 2)
+  deposit_refunds_total  Decimal   @default(0) @db.Decimal(14, 2)
+  orders_total           Decimal   @default(0) @db.Decimal(14, 2)
+  settlement_amount      Decimal   @default(0) @db.Decimal(14, 2)
+  expected_cash          Decimal   @default(0) @db.Decimal(14, 2)
+  counted_cash           Decimal   @default(0) @db.Decimal(14, 2)
+  difference             Decimal   @default(0) @db.Decimal(14, 2)
+  denominations          Json      @default("{}")
+  notes                  String?
+  closed_by              String?   @db.Uuid
+  closed_at              DateTime  @default(now()) @db.Timestamptz(6)
+  created_at             DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime  @default(now()) @db.Timestamptz(6)
+  created_by             String?   @db.Uuid
+  updated_by             String?   @db.Uuid
+  deleted_at             DateTime? @db.Timestamptz(6)
+  version                Int       @default(1)
+
+  @@map("shift_closings")
+}
+
+model CashBoxTransaction {
+  id             String          @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id      String          @db.Uuid
+  branch_id      String          @db.Uuid
+  cash_box_id    String          @db.Uuid
+  shift_id       String?         @db.Uuid
+  tx_type        CashTxType
+  direction      CashTxDirection
+  amount         Decimal         @db.Decimal(14, 2)
+  balance_after  Decimal         @db.Decimal(14, 2)
+  reference_type String?
+  reference_id   String?         @db.Uuid
+  description    String?
+  occurred_at    DateTime        @default(now()) @db.Timestamptz(6)
+  created_by     String?         @db.Uuid
+  created_at     DateTime        @default(now()) @db.Timestamptz(6)
+
+  @@map("cash_box_transactions")
+}
+
+// ───────────────────────────── 0009 OPERATIONS ─────────────────────────────
+
+model HousekeepingTask {
+  id             String               @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id      String               @db.Uuid
+  branch_id      String               @db.Uuid
+  unit_id        String               @db.Uuid
+  task_type      HousekeepingTaskType @default(checkout_clean)
+  status         HousekeepingStatus   @default(pending)
+  priority       PriorityLevel        @default(medium)
+  assigned_to    String?              @db.Uuid
+  reservation_id String?              @db.Uuid
+  stay_id        String?              @db.Uuid
+  notes          String?
+  due_at         DateTime?            @db.Timestamptz(6)
+  started_at     DateTime?            @db.Timestamptz(6)
+  completed_at   DateTime?            @db.Timestamptz(6)
+  created_at     DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime             @default(now()) @db.Timestamptz(6)
+  created_by     String?              @db.Uuid
+  updated_by     String?              @db.Uuid
+  deleted_at     DateTime?            @db.Timestamptz(6)
+  version        Int                  @default(1)
+
+  @@map("housekeeping_tasks")
+}
+
+model MaintenanceTicket {
+  id               String            @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id        String            @db.Uuid
+  branch_id        String            @db.Uuid
+  ticket_number    BigInt
+  unit_id          String?           @db.Uuid
+  title            String
+  description      String?
+  category         String?
+  severity         PriorityLevel     @default(medium)
+  status           MaintenanceStatus @default(open)
+  reported_by      String?           @db.Uuid
+  assigned_to      String?           @db.Uuid
+  out_of_order     Boolean           @default(false)
+  started_at       DateTime?         @db.Timestamptz(6)
+  resolved_at      DateTime?         @db.Timestamptz(6)
+  closed_at        DateTime?         @db.Timestamptz(6)
+  resolution_notes String?
+  created_at       DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime          @default(now()) @db.Timestamptz(6)
+  created_by       String?           @db.Uuid
+  updated_by       String?           @db.Uuid
+  deleted_at       DateTime?         @db.Timestamptz(6)
+  version          Int               @default(1)
+
+  @@map("maintenance_tickets")
+}
+
+// ───────────────────────────── 0010 INTEGRATIONS & SYSTEM ─────────────────────────────
+
+model Integration {
+  id                String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id         String    @db.Uuid
+  branch_id         String?   @db.Uuid
+  provider          String
+  category          String    @default("other")
+  name_ar           String
+  name_en           String?
+  status            String    @default("disabled")
+  last_status       String    @default("unknown")
+  last_sync_at      DateTime? @db.Timestamptz(6)
+  config            Json      @default("{}")
+  secrets_encrypted String?
+  is_active         Boolean   @default(true)
+  sort_order        Int       @default(0) @db.SmallInt
+  created_at        DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime  @default(now()) @db.Timestamptz(6)
+  created_by        String?   @db.Uuid
+  updated_by        String?   @db.Uuid
+  deleted_at        DateTime? @db.Timestamptz(6)
+  version           Int       @default(1)
+
+  @@map("integrations")
+}
+
+model IntegrationLog {
+  id               String    @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id        String    @db.Uuid
+  branch_id        String?   @db.Uuid
+  integration_id   String?   @db.Uuid
+  direction        String
+  action           String
+  status           LogStatus @default(pending)
+  request_payload  Json?
+  response_payload Json?
+  http_status      Int?
+  error_message    String?
+  correlation_id   String?   @db.Uuid
+  duration_ms      Int?
+  created_at       DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@id([id, created_at])
+  @@map("integration_logs")
+}
+
+model Notification {
+  id         String             @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id  String             @db.Uuid
+  branch_id  String?            @db.Uuid
+  user_id    String?            @db.Uuid
+  title      String
+  body       String?
+  category   String?
+  channel    String             @default("in_app")
+  status     NotificationStatus @default(pending)
+  data       Json               @default("{}")
+  sent_at    DateTime?          @db.Timestamptz(6)
+  read_at    DateTime?          @db.Timestamptz(6)
+  created_at DateTime           @default(now()) @db.Timestamptz(6)
+
+  @@id([id, created_at])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id          String   @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id   String   @db.Uuid
+  branch_id   String?  @db.Uuid
+  user_id     String?  @db.Uuid
+  action      String
+  entity_type String
+  entity_id   String?  @db.Uuid
+  before_data Json?
+  after_data  Json?
+  ip          String?  @db.Inet
+  user_agent  String?
+  request_id  String?
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@id([id, created_at])
+  @@map("audit_logs")
+}
+
+model Webhook {
+  id                String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id         String    @db.Uuid
+  url               String
+  description       String?
+  secret_encrypted  String?
+  events            String[]  @default([])
+  is_active         Boolean   @default(true)
+  last_triggered_at DateTime? @db.Timestamptz(6)
+  last_status_code  Int?
+  failure_count     Int       @default(0)
+  created_at        DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime  @default(now()) @db.Timestamptz(6)
+  created_by        String?   @db.Uuid
+  updated_by        String?   @db.Uuid
+  deleted_at        DateTime? @db.Timestamptz(6)
+  version           Int       @default(1)
+
+  @@map("webhooks")
+}
+
+model Attachment {
+  id           String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id    String    @db.Uuid
+  branch_id    String?   @db.Uuid
+  entity_type  String
+  entity_id    String?   @db.Uuid
+  file_name    String
+  mime_type    String
+  size_bytes   BigInt
+  bucket       String
+  storage_key  String    @unique
+  checksum     String?
+  is_public    Boolean   @default(false)
+  uploaded_by  String?   @db.Uuid
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime   @default(now()) @db.Timestamptz(6)
+  created_by   String?   @db.Uuid
+  updated_by   String?   @db.Uuid
+  deleted_at   DateTime? @db.Timestamptz(6)
+  version      Int       @default(1)
+
+  @@map("attachments")
+}
+
+model DomainEvent {
+  id             String       @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id      String       @db.Uuid
+  branch_id      String?      @db.Uuid
+  aggregate_type String
+  aggregate_id   String       @db.Uuid
+  event_type     String
+  payload        Json         @default("{}")
+  status         OutboxStatus @default(pending)
+  attempts       Int          @default(0) @db.SmallInt
+  available_at   DateTime     @default(now()) @db.Timestamptz(6)
+  processed_at   DateTime?    @db.Timestamptz(6)
+  last_error     String?
+  created_at     DateTime     @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime     @default(now()) @db.Timestamptz(6)
+  version        Int          @default(1)
+
+  @@map("domain_events")
+}

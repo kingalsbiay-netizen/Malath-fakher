@@ -1,0 +1,6 @@
+{
+  "name": "@malaz/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared Kernel: Money، Result، UUIDv7، Clock، Domain Events"
+}

@@ -1,0 +1,20 @@
+﻿
+> malaz-fakher@0.1.0 db:embedded:start
+> npm run embedded:start -w @malaz/db
+
+
+> @malaz/db@0.1.0 embedded:start
+> node scripts/embedded-pg.mjs start
+
+   PostgreSQL المضمّن يعمل على localhost:54329
+   اضغط Ctrl+C للإيقاف.
+node.exe : 2026-12-19 18:01:43.625 +03 [27348] FATAL:  pre-existing shared memory block is still in use
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-19 18:0...is still in use:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+2026-12-19 18:01:43.625 +03 [27348] HINT:  Check if there are any old server processes still running, and terminate 
+them.
+2026-12-19 18:01:43.628 +03 [27348] LOG:  database system is shut down

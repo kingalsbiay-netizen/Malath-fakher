@@ -1,0 +1,72 @@
+﻿  ✅ crypto: hash/verify + AES-GCM + blind index
+  ✅ totp: RFC 6238 + otpauth + recovery codes + encrypted secret
+  ✅ jwt: HS256 sign/verify + tamper detection
+  ✅ password-policy: rejects weak passwords
+  ✅ audit: redact sensitive keys
+  ✅ pricing-engine + unit-state-machine: أسعار/مواسم/عروض/ضريبة + انتقالات الحالة
+
+▶ تدفقات الوصول والصلاحيات (API Integration)
+  ✅ GET /health → ok
+  ✅ unauthenticated GET /users → 401 UNAUTHENTICATED
+  ✅ owner login → tokens + branches + 43+ permissions
+  ✅ wrong password → 401 INVALID_CREDENTIALS with attemptsRemaining
+  ✅ lockout after 5 failed attempts → 423 ACCOUNT_LOCKED and resets after admin unlock
+  ✅ refresh rotation: old token reuse detected → whole family revoked
+  ✅ logout revokes session family
+  ✅ RBAC: manager (branch_manager) can list users but cannot create → 403; GM can create
+  ✅ RBAC: receptionist cannot view audit logs
+  ✅ branch header: reception.ruh allowed RUH, forbidden JED
+  ✅ owner creates user with role assignment; new user logs in with scoped permissions
+  ✅ create user without password → returns temporaryPassword, must_change_password=true
+  ✅ RBAC: user with multiple branch roles gets union of permissions and per-branch assignment
+  ✅ 2FA enrollment + login challenge + verify
+  ✅ roles: catalog, custom role CRUD, cannot delete system role, cannot delete role in use
+  ✅ branches CRUD + duplicate code + protected default branch
+  ✅ audit log: written, readable by owner, CSV export works and protects against formula injection
+  ✅ users: last owner protection + self status change blocked
+  ✅ user status change revokes sessions of that user
+  ✅ (RLS) other tenant sees 0 users
+  ✅ tenant isolation: another tenant context cannot see our users via RLS
+  ✅ THE BIG ONE: full pipeline — create → 2FA → refresh → logout → audit everywhere
+
+▶ المرحلة 3: الوحدات وأنواعها والأسعار ولوحة الحالة
+  ✅ Phase 3: GET /units/board — 60 وحدة مع عدّادات مشتقة وفلاتر
+  ✅ Phase 3: عزل الفروع (RLS) وRBAC على الوحدات/الأنواع
+  ✅ Phase 3: الوحدات — إنشاء/تكرار/تحقق/تعديل/تفاصيل/حذف
+  ✅ Phase 3: آلة حالة الوحدة — سبب إلزامي، منع اليدوي، سجل التغيير، التنظيف، التدقيق
+  ✅ Phase 3: إنشاء جماعي وتغيير حالة جماعي مع تخطي غير المسموح
+  ✅ Phase 3: أنواع الوحدات — مرافق N×N + CRUD + حماية الحذف + تحقق السعة
+  ✅ Phase 3: المباني والطوابق — CRUD + تكرار + حماية الحذف
+  ✅ Phase 3: حاسبة السعر — ليالي/عرض/موسم/شهري/تحقق/صلاحيات
+  ✅ Phase 3: خطط الأسعار والمواسم والعروض والملفات الضريبية — CRUD + قيود
+
+▶ المرحلة 4: الاستقبال (الحجز)، العملاء (CRM)، التدبير والصيانة، والمالية
+  ✅ Phase 4 — CRM: العملاء، التحقق من الهوية، الاقتراح التلقائي، الملاحظات، والصلاحيات
+node : [Nest] 22980  - ١٩‏/١٢‏/٢٠٢٦، ٤:٠٧:٣٤ م   ERROR [ExceptionFilter] Unhandled POST /api/v1/crm/companies: 
+duplicate key value violates unique constraint "uq_companies_tenant_code"
+At line:1 char:518
++ ... 9/malaz_fakher_test'; node apps/api/scripts/run-flow.mjs 2>&1 | Out-F ...
++                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([Nest] 22980  -...es_tenant_code":String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[Nest] 22980  - ١٩‏/١٢‏/٢٠٢٦، ٤:٠٧:٣٤ م   ERROR [ExceptionFilter] Unhandled POST /api/v1/crm/suppliers: duplicate key 
+value violates unique constraint "uq_suppliers_tenant_code"
+  ✅ Phase 4 — CRM: القائمة السوداء، دمج المكررين، الشركات والعقود، الموردون، القواميس
+  ✅ Phase 4 — الحجوزات: المعالج، الخصم وصلاحياته، التداخل، الملخص المالي، الكشف، العقد، الجدول الزمني، حالة التكاملات
+  ✅ Phase 4 — الحجز: تسجيل الدخول، التمديد، سند القبض، نقل النزيل، الخروج، السداد النهائي
+  ✅ Phase 4 — الحجز: حجب القائمة السوداء وتجاوزها، التسجيل الذاتي، الإلغاء وعدم الحضور
+  ✅ Phase 4 — التدبير المنزلي والصيانة: المهام، تنبيهات المغادرة، الإيقاف التلقائي والاستعادة، RBAC
+  ✅ Phase 4 — المالية: طرق الدفع، الصناديق، سندات القبض/الصرف/الأمر/التسوية، المصروفات والإلغاء
+  ✅ Phase 4 — المالية: التأمينات (استلام/تطبيق/استرداد) وحجوزات جدة
+  ✅ Phase 4 — المالية: الفواتير الضريبية (مسودة → إصدار مع QR ZATCA)، المعاينة، الطباعة، الإرسال، القفل والإشعارات الدائنة/المدينة
+  ✅ Phase 4 — المالية: الورديات (فتح/منع التكرار/ملخص/إقفال بجرد فعلي) وصندوق اختبار
+[Nest] 22980  - ١٩‏/١٢‏/٢٠٢٦، ٤:٠٧:٣٨ م   ERROR [ExceptionFilter] Unhandled GET /api/v1/reports/deposits: column 
+d.remaining does not exist
+  ❌ Phase 4 — لوحة المعلومات والتقارير وسوق التكاملات وقوالب الرسائل
+     {"error":{"code":"INTERNAL_ERROR","message":"خطأ داخلي غير متوقع","requestId":null}}
+
+500 !== 200
+
+
+نتيجة اختبارات الـ API: 40 ناجح، 1 فاشل

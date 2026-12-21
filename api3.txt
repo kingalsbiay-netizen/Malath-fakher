@@ -1,0 +1,218 @@
+﻿[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [NestFactory] Starting Nest application...
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [InstanceLoader] AppModule dependencies initialized +12ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] HealthController {/api/v1/health}: +58ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/health, GET} route +2ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] AuthController {/api/v1/auth}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/auth/login, POST} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/auth/refresh, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/auth/logout, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/auth/2fa/verify, POST} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/auth/2fa/setup, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/auth/2fa/enable, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/auth/2fa/disable, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/auth/change-password, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/auth/me, GET} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/auth/sessions, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/auth/sessions/:id/revoke, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/auth/sessions/revoke-all, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] UsersController {/api/v1/users}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/users, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/users/:id, GET} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/users, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/users/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/users/:id/status, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/users/:id/unlock, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/users/:id/reset-password, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/users/:id/roles, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/users/:id/roles/replace, POST} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/users/:id/roles/:assignmentId/remove, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] RolesController {/api/v1/roles}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/roles, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/roles/permissions, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/roles/:id, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/roles, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/roles/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/roles/:id, DELETE} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] BranchesController {/api/v1/branches}: +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/branches, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/branches/:id, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/branches, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/branches/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/branches/:id, DELETE} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] AuditController {/api/v1/audit-logs}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/audit-logs, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/audit-logs/stats, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/audit-logs/export, GET} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/audit-logs/:id, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] BuildingsController {/api/v1/buildings}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/buildings, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/buildings/:id, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/buildings, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/buildings/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/buildings/:id, DELETE} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] FloorsController {/api/v1/floors}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/floors, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/floors, POST} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/floors/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/floors/:id, DELETE} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] UnitTypesController {/api/v1/unit-types}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/unit-types, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/unit-types/:id, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/unit-types, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/unit-types/:id/status, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/unit-types/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/unit-types/:id, DELETE} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] UnitsController {/api/v1/units}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/units/board, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/units, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/units/bulk, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/units/bulk-status, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/units/:id/history, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/units/:id, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/units, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/units/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/units/:id, DELETE} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/units/:id/status, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/units/:id/cleaning, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] PricingController {/api/v1/pricing}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/quote, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/rate-plans, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/rate-plans, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/rate-plans/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/rate-plans/:id, DELETE} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/seasons, GET} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/seasons, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/seasons/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/seasons/:id, DELETE} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/promotions, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/promotions, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/promotions/:id, PATCH} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/promotions/:id, DELETE} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/tax-profiles, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/tax-profiles, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/pricing/tax-profiles/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] CrmController {/api/v1/crm}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/guests, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/guests/search, GET} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/guests/options, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/guests/suggest, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/guests/duplicates, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/guests/:id, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/guests, POST} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/guests/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/guests/:id, DELETE} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/guests/:id/notes, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/guests/merge, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/blacklist, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/blacklist, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/blacklist/check, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/blacklist/:id, DELETE} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/companies, GET} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/companies/:id, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/companies, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/companies/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/companies/:id/contracts, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/contracts/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/suppliers, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/suppliers, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/suppliers/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/lookups, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/lookups/:type, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/crm/lookups/:type/:id, PATCH} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] ReservationsController {/api/v1/reservations}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/integration-status, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id/check-in, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id/check-out, POST} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id/transfer, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id/transfer-branch, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id/extend, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id/cancel, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id/no-show, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id/statement, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id/contract, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id/timeline, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id/portal-link, GET} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id/companions, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reservations/:id/companions/:guestId, DELETE} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] PublicRegistrationController {/api/v1/public/registration}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/public/registration/:token, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/public/registration/:token/request-checkin, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/public/registration/:token/request-checkout, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] HousekeepingController {/api/v1/operations/housekeeping}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/operations/housekeeping/tasks, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/operations/housekeeping/departure-alerts, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/operations/housekeeping/tasks, POST} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/operations/housekeeping/tasks/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/operations/housekeeping/tasks/:id/start, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/operations/housekeeping/tasks/:id/complete, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/operations/housekeeping/tasks/:id/cancel, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] MaintenanceController {/api/v1/operations/maintenance}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/operations/maintenance/tickets, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/operations/maintenance/tickets, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/operations/maintenance/tickets/:id, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/operations/maintenance/tickets/:id, PATCH} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/operations/maintenance/tickets/:id/close, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] BillingController {/api/v1/finance}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/payment-methods, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/payment-methods, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/payment-methods/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/receipt-vouchers, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/receipt-vouchers, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/receipt-vouchers/:id, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/receipt-vouchers/:id/cancel, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/payment-vouchers, GET} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/payment-vouchers, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/payment-vouchers/:id/cancel, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/order-vouchers, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/order-vouchers, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/settlement-vouchers, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/order-vouchers/:id/cancel, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/expenses, GET} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/expenses, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/deposits, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/deposits, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/deposits/:id/refund, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/deposits/:id/apply, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/invoices, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/invoices, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/invoices/:id, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/invoices/:id, PATCH} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/invoices/:id/issue, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/invoices/:id/preview, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/invoices/:id/print, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/invoices/:id/send, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/invoices/:id/credit-notes, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/invoices/:id/credit-notes, POST} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/cash-boxes, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/cash-boxes, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/cash-boxes/:id/statement, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/shifts, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/shifts/:id, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/shifts/open, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/finance/shifts/close, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] DashboardController {/api/v1/dashboard}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/dashboard/summary, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/dashboard/branches, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] IntegrationsController {/api/v1/integrations}: +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/integrations, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/integrations/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/integrations/message-templates, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/integrations/message-templates, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/integrations/message-templates/:id, PATCH} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] ReportsController {/api/v1/reports}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reports/occupancy, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reports/arrivals-departures, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reports/revenue-by-unit, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reports/reservation-balances, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reports/financial-summary, GET} route +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reports/deposits, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/reports/bank-transactions, GET} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RoutesResolver] SyncController {/api/v1/sync}: +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [RouterExplorer] Mapped {/api/v1/sync/batch, POST} route +0ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [NestApplication] Nest application successfully started +1ms
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [Bootstrap] Malaz Fakher API listening on http://localhost:4000/api/v1
+[Nest] 8028  - ١٩‏/١٢‏/٢٠٢٦، ٦:١٤:٢٥ م     LOG [Bootstrap] OpenAPI docs at http://localhost:4000/api/v1/docs
