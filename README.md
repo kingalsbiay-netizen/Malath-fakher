@@ -60,12 +60,21 @@ docker-compose.yml    postgres + pgadmin + redis + minio
 ```
 
 ## البدء السريع
+### تشغيل النظام كاملاً بضغطة واحدة (Windows)
+بعد `npm install` و`npm run db:bootstrap` (مرة واحدة):
+- انقر نقراً مزدوجاً على **`start-malaz.cmd`** (أو شغّل `powershell -ExecutionPolicy Bypass -File .\start-malaz.ps1`).
+- يقوم المشغّل بتشغيل: PostgreSQL المضمّن (54329) ← خادم API (4000) ← الواجهة (3000) ثم يفتح المتصفح على http://localhost:3000/login.
+- السجلات تُكتب في مجلد `.tmp/` (pg-run / api-run / web-run).
+- إن كانت الخدمات تعمل مسبقاً يتخطاها المشغّل دون إعادة تشغيل.
+
+### الأوامر اليدوية
 ```bash
 cp .env.example .env
 npm install
 
 npm run db:bootstrap      # أمر القبول: تهيئة + migrate + seed + قاعدة الاختبار + 51 اختبار قاعدة + 30 اختبار API
 npm run dev               # تشغيل خادم API (http://localhost:4000/api/v1 — التوثيق: /api/v1/docs)
+npm run build && npm run start -w @malaz/web   # تشغيل الواجهة (http://localhost:3000)
 ```
 - **مع Docker:** يستخدم `docker compose` تلقائياً (PostgreSQL 16 + pgAdmin على http://localhost:5050 + Redis + MinIO) مع تهيئة تلقائية للأدوار والقواعد.
 - **بدون Docker:** يتحول تلقائياً إلى PostgreSQL المضمّن (`embedded-postgres`) على المنفذ `54329` داخل `.pgdata/` — نفس الترحيلات ونفس الاختبارات. (`DB_MODE=docker|embedded|auto`)
