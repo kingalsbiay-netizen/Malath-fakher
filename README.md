@@ -94,6 +94,12 @@ npm run build && npm run start -w @malaz/web   # تشغيل الواجهة (http
 
 **بيانات الدخول التجريبية:** `owner@malaz.local` / `Malaz@1234` — (وكذلك `gm@`, `manager.ruh@`, `manager.jed@`, `reception.ruh@`, `reception.jed@`, `cashier@`, `accountant@`, `housekeeping@`, `maintenance@`, `auditor@malaz.local`).
 
+### النشر على Render مع قاعدة Supabase
+1. أنشئ مشروع PostgreSQL في Supabase، وانسخ رابط **Session Pooler** مع SSL.
+2. أنشئ Blueprint من المستودع في Render. أدخل رابط الاتصال في `DATABASE_URL`، وكلمة مرور أولية قوية وفريدة في `MALAZ_SEED_PASSWORD`؛ لا تستخدم كلمة المرور التجريبية في بيئة منشورة.
+3. ينفّذ Render ترحيلات قاعدة البيانات ويجهّز أدوار التطبيق. بعد نجاح `/api/v1/health`، تُخدم الواجهة من `malaz-web` وتتصل بـ`malaz-api`.
+4. أضف النطاق المخصص لخدمة `malaz-web` في Render، ثم أنشئ سجل CNAME في Cloudflare إلى اسم المضيف الذي يعرضه Render، مع إيقاف Proxy أثناء التحقق الأولي.
+
 ### نقاط نهاية المرحلة 2 (مختصر)
 - `POST /auth/login` → رموز الجلسة أو `pending2fa` + `tempToken`
 - `POST /auth/2fa/verify` • `setup/enable/disable` • `POST /auth/refresh` (تدوير + كشف إعادة الاستخدام) • `POST /auth/logout`

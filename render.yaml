@@ -1,4 +1,4 @@
-# Render Blueprint — ملاذ فاخر (واجهة + API + PostgreSQL)
+# Render Blueprint — ملاذ فاخر (واجهة + API، قاعدة البيانات على Supabase)
 # يُرفع هذا الملف في جذر مستودع Git ثم يُنشأ Blueprint جديد في Render من الملف.
 services:
   - type: web
@@ -29,9 +29,10 @@ services:
       - key: NODE_VERSION
         value: "24"
       - key: DATABASE_URL
-        fromDatabase:
-          name: malaz-db
-          property: connectionString
+        sync: false
+      # أدخل رابط Supabase Session Pooler (SSL) من إعدادات قاعدة البيانات.
+      - key: MALAZ_SEED_PASSWORD
+        sync: false
       # تُولَّد هذه المفاتيح تلقائياً عند أول نشر — لا تحتاج فعل شيء
       - key: JWT_ACCESS_SECRET
         generateValue: true
@@ -45,8 +46,3 @@ services:
         generateValue: true
       - key: APP_RO_PASSWORD
         generateValue: true
-
-databases:
-  - name: malaz-db
-    plan: free
-    postgresMajorVersion: "17"

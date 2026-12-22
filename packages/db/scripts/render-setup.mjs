@@ -33,7 +33,9 @@ const lit = (value) => `'${String(value).replace(/'/g, "''")}'`;
 
 function replaceCredentials(url, user, password) {
   const u = new URL(url);
-  u.username = user;
+  const adminUser = decodeURIComponent(u.username);
+  const projectSuffix = adminUser.includes('.') ? adminUser.slice(adminUser.indexOf('.')) : '';
+  u.username = `${user}${projectSuffix}`;
   u.password = password;
   return u.toString();
 }

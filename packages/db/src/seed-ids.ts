@@ -248,4 +248,4 @@ export const T = {
   DOMAIN_EVENT_1: sid(790),
 } as const;
 
-export const SEED_PASSWORD = 'Malaz@1234';
+export const SEED_PASSWORD = process.env.MALAZ_SEED_PASSWORD ?? 'Malaz@1234';
