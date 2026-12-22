@@ -25,8 +25,10 @@
     "rxjs": "^7.8.1"
   },
   "devDependencies": {
+    "@swc/core": "^1.16.32",
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.0",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "unplugin-swc": "^2.0.0"
   }
 }

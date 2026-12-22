@@ -3,7 +3,6 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   experimental: { workerThreads: true },
-  typescript: { ignoreBuildErrors: true },
   // تصدير ثابت للرفع على الاستضافات
   output: process.env.NEXT_OUTPUT === 'export' ? 'export' : undefined,
   trailingSlash: process.env.NEXT_OUTPUT === 'export' ? true : undefined,

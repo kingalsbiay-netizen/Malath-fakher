@@ -253,7 +253,8 @@ const ROLE_DEFS: Array<{
   perms: string[] | '*';
 }> = [
   { id: T.ROLE_OWNER, code: 'owner', ar: 'المالك', en: 'Owner', pct: 100, amt: 100000, perms: '*' },
-  { id: T.ROLE_GENERAL_MANAGER, code: 'general_manager', ar: 'المدير العام', en: 'General Manager', pct: 50, amt: 5000, perms: '*' },
+  // المدير العام: كل الصلاحيات التشغيلية عدا إدارة المستخدمين والأدوار (تبقى للمالك فقط)
+  { id: T.ROLE_GENERAL_MANAGER, code: 'general_manager', ar: 'المدير العام', en: 'General Manager', pct: 50, amt: 5000, perms: all().filter((c) => c !== 'users.manage') },
   {
     id: T.ROLE_BRANCH_MANAGER, code: 'branch_manager', ar: 'مدير الفرع', en: 'Branch Manager', pct: 30, amt: 1000,
     perms: [
@@ -441,7 +442,7 @@ async function main(): Promise<void> {
         id: r.id, tenant_id: T.TENANT, code: r.code, name_ar: r.ar, name_en: r.en, is_system: true,
         max_discount_percent: r.pct, max_discount_amount: r.amt, ...audit(T.USER_OWNER),
       });
-      // '*' لكل الصلاحيات (owner/gm)؛ مصفوفة صريحة للأدوار الأخرى
+      // '*' لكل الصلاحيات (owner فقط)؛ مصفوفة صريحة للأدوار الأخرى (ومنها general_manager: كل الصلاحيات عدا users.manage)
       const granted = String(r.perms) === '*' ? all() : r.perms;
       for (const code of granted) {
         const pid = permIds.get(code);
