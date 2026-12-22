@@ -1,6 +1,21 @@
-# Render Blueprint — ملاذ فاخر (API + PostgreSQL)
+# Render Blueprint — ملاذ فاخر (واجهة + API + PostgreSQL)
 # يُرفع هذا الملف في جذر مستودع Git ثم يُنشأ Blueprint جديد في Render من الملف.
 services:
+  - type: web
+    name: malaz-web
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm run build -w @malaz/web
+    startCommand: npm run start -w @malaz/web
+    domains:
+      - malathfakher.site.je
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NEXT_PUBLIC_API_URL
+        value: https://malaz-api.onrender.com
+
   - type: web
     name: malaz-api
     runtime: node
