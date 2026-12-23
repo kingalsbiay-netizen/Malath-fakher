@@ -87,6 +87,7 @@ npm run build && npm run start -w @malaz/web   # تشغيل الواجهة (http
 | `npm run db:rollback -w @malaz/db -- 1` | الرجوع عن آخر ترحيل عبر `down.sql` |
 | `npm run db:seed` | إعادة البيانات التجريبية (مستأجر، فرعان، 60 وحدة، 20 عميلاً، 16 حجزاً...) |
 | `npm run db:reset` | إسقاط المخطط ← migrate ← seed |
+| `npm run db:setup` | تهيئة قاعدة سحابية (Supabase/Render): أدوار `app_rw`/`app_ro` + ترحيلات + زرع أولي — يتطلب `DATABASE_URL` |
 | `npm run test:db` | اختبارات التكامل (RLS، القيود، التزامن، الفواتير، Views، المرحلة 3) |
 | `npm run api:test` | اختبارات الواجهة (وحدة + تكامل عبر HTTP) على قاعدة **الاختبارات** |
 | `npm run api:dev` | تشغيل API للتطوير (يتطلب قاعدة شغالة: `db:embedded:start` ثم `db:migrate` + `db:seed`) |

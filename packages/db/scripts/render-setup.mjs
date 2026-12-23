@@ -1,5 +1,5 @@
-// إعداد قاعدة البيانات للنشر السحابي (Render Blueprint)
-// يُنفَّذ تلقائياً عبر preDeployCommand قبل تشغيل الخادم.
+// إعداد قاعدة البيانات للنشر السحابي (Render Blueprint أو Vercel + Supabase)
+// يُنفَّذ تلقائياً عبر preDeployCommand على Render، أو يدوياً من جهازك عبر: npm run db:setup
 // يستخدم رابط اتصال واحد (DATABASE_URL) ثم:
 //   1) ينشئ أدوار app_rw / app_ro (إن لم توجد) بكلمات مرور من متغيرات البيئة
 //   2) يطبّق كل الترحيلات SQL بالترتيب (idempotent)
@@ -67,6 +67,17 @@ async function main() {
     await ensureRole(admin, 'app_ro', APP_RO_PASSWORD);
     // صلاحيات المخطط (الترحيلات مانحة الصلاحيات التفصيلية لاحقاً)
     await admin.query('GRANT USAGE ON SCHEMA public TO app_rw, app_ro').catch(() => {});
+    // توافق Supabase: الإضافات (pgcrypto, citext, pg_trgm, btree_gist...) تُثبَّت غالباً في مخطط extensions،
+    // فأضفه إلى search_path لأدوار التطبيق حتى تعمل الدوال الافتراضية مثل uuid_generate_v7() وقت التشغيل.
+    const hasExtensionsSchema = await admin.query(
+      `SELECT 1 FROM pg_namespace WHERE nspname = 'extensions'`,
+    );
+    if (hasExtensionsSchema.rowCount && hasExtensionsSchema.rowCount > 0) {
+      await admin.query('GRANT USAGE ON SCHEMA extensions TO app_rw, app_ro').catch(() => {});
+      await admin.query(`ALTER ROLE app_rw SET search_path = "$user", public, extensions`);
+      await admin.query(`ALTER ROLE app_ro SET search_path = "$user", public, extensions`);
+      console.log('  ✅ أُضيف مخطط extensions إلى search_path لأدوار التطبيق');
+    }
   } finally {
     await admin.end();
   }

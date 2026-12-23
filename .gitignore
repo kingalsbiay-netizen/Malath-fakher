@@ -32,6 +32,9 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 
+# Vercel
+.vercel/
+
 # مؤقتات ونشر
 .tmp/
 *.zip

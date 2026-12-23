@@ -1,8 +1,6 @@
-// إعداد وقت التشغيل — رابط خادم API (يُستخدم من الواجهة دون إعادة بناء)
-// محلياً: نترك الرابط فارغاً ليمر الطلب عبر /api/v1 (rewrite في Next.js أو NEXT_PUBLIC_API_URL)
-// على الاستضافة: يُوجَّه الطلب إلى خادم API المنشور على Render
-(function () {
-  var host = window.location.hostname;
-  var isLocal = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
-  window.MALAZ_API_URL = isLocal ? '' : 'https://malaz-api.onrender.com';
-})();
+// إعداد وقت التشغيل — رابط خادم API (اختياري: يمكن تعديله على الاستضافة دون إعادة بناء)
+// اترك القيمة فارغة للسلوك الافتراضي:
+//   - Vercel / Render: يُستخدم NEXT_PUBLIC_API_URL (وقت البناء) أو المسار النسبي /api/v1 عبر rewrite في Next.js
+//   - استضافة ثابتة (InfinityFree): ضع هنا رابط خادم API الكامل، مثال:
+//       window.MALAZ_API_URL = 'https://malaz-api.vercel.app';
+window.MALAZ_API_URL = window.MALAZ_API_URL || '';

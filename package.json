@@ -18,6 +18,7 @@
     "db:rollback": "npm run rollback -w @malaz/db",
     "db:seed": "npm run seed -w @malaz/db",
     "db:reset": "npm run reset -w @malaz/db",
+    "db:setup": "node packages/db/scripts/render-setup.mjs",
     "db:embedded:start": "npm run embedded:start -w @malaz/db",
     "test:db": "npm run test -w @malaz/db",
     "api:test": "npm run test -w @malaz/api",
