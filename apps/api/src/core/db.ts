@@ -26,7 +26,7 @@ const pool = new pg.Pool({
     (process.env.NODE_ENV === 'test' || process.env.API_TEST_MODE === '1') && process.env.TEST_APP_DATABASE_URL
       ? process.env.TEST_APP_DATABASE_URL
       : env.APP_DATABASE_URL,
-  max: 20,
+  max: process.env.VERCEL ? 2 : 20,
   idleTimeoutMillis: 30_000,
 });
 

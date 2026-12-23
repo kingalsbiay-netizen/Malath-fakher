@@ -34,6 +34,24 @@ function loadDotEnv(): void {
 }
 loadDotEnv();
 
+if (process.env.NODE_ENV === 'production' || process.env.VERCEL === '1') {
+  const required = [
+    'APP_DATABASE_URL',
+    'MIGRATOR_DATABASE_URL',
+    'JWT_ACCESS_SECRET',
+    'ENCRYPTION_KEY',
+    'BLIND_INDEX_KEY',
+    'FIELD_ENCRYPTION_KEY',
+  ];
+  const invalid = required.filter((key) => {
+    const value = process.env[key]?.trim();
+    return !value || /change-me|malaz-dev/i.test(value);
+  });
+  if (invalid.length > 0) {
+    throw new Error(`Missing or unsafe production environment variables: ${invalid.join(', ')}`);
+  }
+}
+
 const num = (v: string | undefined, fallback: number): number => {
   const n = Number(v);
   return Number.isFinite(n) && n > 0 ? n : fallback;

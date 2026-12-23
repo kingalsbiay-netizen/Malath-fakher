@@ -100,6 +100,9 @@ npm run build && npm run start -w @malaz/web   # تشغيل الواجهة (http
 3. ينفّذ Render ترحيلات قاعدة البيانات ويجهّز أدوار التطبيق. بعد نجاح `/api/v1/health`، تُخدم الواجهة من `malaz-web` وتتصل بـ`malaz-api`.
 4. أضف النطاق المخصص لخدمة `malaz-web` في Render، ثم أنشئ سجل CNAME في Cloudflare إلى اسم المضيف الذي يعرضه Render، مع إيقاف Proxy أثناء التحقق الأولي.
 
+### النشر على Vercel
+يمكن نشر الواجهة وخادم NestJS كدوال serverless في مشروعي Vercel منفصلين، مع إبقاء PostgreSQL على خدمة خارجية. راجع [دليل النشر على Vercel](docs/deployment/vercel.md) لخطوات إعداد المشروعين ومتغيرات البيئة.
+
 ### نقاط نهاية المرحلة 2 (مختصر)
 - `POST /auth/login` → رموز الجلسة أو `pending2fa` + `tempToken`
 - `POST /auth/2fa/verify` • `setup/enable/disable` • `POST /auth/refresh` (تدوير + كشف إعادة الاستخدام) • `POST /auth/logout`

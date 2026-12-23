@@ -1,5 +1,9 @@
 import type { NextConfig } from 'next';
 
+if (process.env.VERCEL === '1' && !process.env.NEXT_PUBLIC_API_URL) {
+  throw new Error('NEXT_PUBLIC_API_URL must be set for Vercel deployments');
+}
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   experimental: { workerThreads: true },
