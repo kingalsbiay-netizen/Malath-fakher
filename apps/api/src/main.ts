@@ -1,4 +1,6 @@
 import 'reflect-metadata';
+// Vercel's NestJS preset detects the entrypoint by a direct import of @nestjs/core in src/main.ts
+import '@nestjs/core';
 import { Logger } from '@nestjs/common';
 import { createApp } from './app.factory';
 import { env } from './core/env';

@@ -5,7 +5,7 @@
 | المشروع | Root Directory | الإطار | ملاحظات |
 |---|---|---|---|
 | `malaz-web` | `apps/web` | Next.js | يمرّر `/api/v1/*` إلى خادم API عبر rewrite في `next.config.ts` |
-| `malaz-api` | `apps/api` | Other (`framework: null`) | NestJS داخل دالة serverless في `api/[...path].ts`، و`apps/api/vercel.json` يضبط أمر البناء |
+| `malaz-api` | `apps/api` | NestJS (اكتشاف تلقائي عبر `src/main.ts`) | يُبنى كدالة Vercel واحدة تخدم كل المسارات (`/api/v1/*` وغيرها) بدون مجلد إخراج |
 
 > Vercel لا يوفّر PostgreSQL؛ قاعدة البيانات تبقى على Supabase. لا تستخدم بيانات الدخول التجريبية في الإنتاج.
 
@@ -38,7 +38,7 @@ npm run db:setup
 ## 2) نشر API على Vercel
 
 1. Vercel → **Add New → Project** → استورد مستودع GitHub.
-2. **Root Directory:** `apps/api` — **Framework Preset:** `Other` (يضبط `apps/api/vercel.json` أمر البناء `npm run build`).
+2. **Root Directory:** `apps/api` — **Framework Preset:** `NestJS` (يكتشف Vercel نقطة الدخول `src/main.ts` تلقائياً ويبني التطبيق كدالة واحدة بدون مجلد إخراج؛ لا تضع `Other` لأنها تتوقع مجلد `public`).
 3. أضف متغيرات البيئة التالية لكل البيئات (Production وPreview وDevelopment):
 
 | المتغير | القيمة |
