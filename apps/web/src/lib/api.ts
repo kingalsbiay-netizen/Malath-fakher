@@ -291,6 +291,8 @@ export const api = {
   setUserStatus: (id: string, status: string) => request<any>(`/users/${id}/status`, patchBody({ status })),
   unlockUser: (id: string) => request<any>(`/users/${id}/unlock`, jsonBody({})),
   resetUserPassword: (id: string) => request<any>(`/users/${id}/reset-password`, jsonBody({})),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<any>('/auth/change-password', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) }),
   replaceUserRoles: (id: string, assignments: Array<Record<string, unknown>>) =>
     request<any>(`/users/${id}/roles/replace`, jsonBody({ assignments })),
   roles: () => requestEnvelope<any>('/roles'),

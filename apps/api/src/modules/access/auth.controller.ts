@@ -116,7 +116,7 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'تغيير كلمة المرور (يلزم إعادة الدخول بعدها)' })
   async changePassword(@Auth() auth: AuthContext, @Body() dto: ChangePasswordDto, @Meta() meta: { ip: string | null; userAgent: string | null; requestId: string | null }) {
-    await this.auth.changePassword(auth.user.tenantId, auth.user.id, dto, meta);
+    await this.auth.changePassword(auth, dto, meta);
     return { ok: true };
   }
 

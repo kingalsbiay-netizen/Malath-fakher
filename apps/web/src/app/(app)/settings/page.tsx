@@ -1,13 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Building2, Check, Plus, RefreshCw, Search, Shield, Trash2, UserPlus, Users, X } from 'lucide-react';
+import { Building2, Check, KeyRound, Plus, RefreshCw, Search, Shield, Trash2, UserPlus, Users, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/toaster';
 
-type TabKey = 'users' | 'roles' | 'branches';
+type TabKey = 'users' | 'roles' | 'branches' | 'account';
 type Status = 'active' | 'inactive' | 'suspended' | 'locked';
 
 interface Assignment {
@@ -78,6 +78,7 @@ const tabs: Array<{ key: TabKey; label: string; icon: typeof Users }> = [
   { key: 'users', label: 'المستخدمون', icon: Users },
   { key: 'roles', label: 'الأدوار والصلاحيات', icon: Shield },
   { key: 'branches', label: 'الفروع', icon: Building2 },
+  { key: 'account', label: 'حسابي', icon: KeyRound },
 ];
 
 const STATUS_LABEL: Record<Status, string> = { active: 'نشط', inactive: 'معطّل', suspended: 'موقوف', locked: 'مقيد' };
@@ -199,6 +200,57 @@ export default function SettingsPage() {
       )}
       {tab === 'roles' && <RolesTab roles={roles} catalog={catalog} loading={loading} onReload={load} />}
       {tab === 'branches' && <BranchesTab branches={branches} loading={loading} onReload={load} />}
+      {tab === 'account' && <AccountTab />}
+    </div>
+  );
+}
+
+/** تبويب حسابي — تغيير كلمة المرور مع إبقاء الجلسة الحالية نشطة */
+function AccountTab() {
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async () => {
+    if (newPassword.length < 10) return toast('كلمة المرور الجديدة يجب أن تكون 10 أحرف على الأقل', 'err');
+    if (newPassword !== confirm) return toast('كلمتا المرور غير متطابقتين', 'err');
+    setBusy(true);
+    try {
+      await api.changePassword(currentPassword, newPassword);
+      toast('تم تغيير كلمة المرور بنجاح ✓', 'ok');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirm('');
+    } catch (e: any) {
+      toast(e?.code === 'INVALID_CREDENTIALS' ? 'كلمة المرور الحالية غير صحيحة' : (e?.code === 'PASSWORD_REUSE' ? 'لا يمكن إعادة استخدام كلمة المرور الحالية' : (e?.message ?? 'تعذّر تغيير كلمة المرور')), 'err');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="card max-w-lg p-6">
+      <h2 className="text-lg font-bold">تغيير كلمة المرور</h2>
+      <p className="mt-1 mb-5 text-xs muted">ستبقى جلستك الحالية نشطة — وستحتاج الأجهزة الأخرى لكلمة المرور الجديدة.</p>
+      <div className="space-y-4">
+        <div>
+          <label className={labelCls}>كلمة المرور الحالية</label>
+          <input type="password" dir="ltr" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className={inputCls} placeholder="••••••••" />
+        </div>
+        <div>
+          <label className={labelCls}>كلمة المرور الجديدة (10 أحرف على الأقل)</label>
+          <input type="password" dir="ltr" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={inputCls} placeholder="••••••••••" />
+        </div>
+        <div>
+          <label className={labelCls}>تأكيد كلمة المرور الجديدة</label>
+          <input type="password" dir="ltr" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputCls} placeholder="••••••••••" />
+        </div>
+        <Button onClick={() => void submit()} disabled={busy}>
+          {busy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+          حفظ كلمة المرور الجديدة
+        </Button>
+      </div>
     </div>
   );
 }

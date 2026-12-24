@@ -28,7 +28,7 @@ import {
 } from '../../core/totp';
 import { validatePasswordPolicy } from '../../core/password-policy';
 import { writeAudit } from '../../core/audit';
-import type { ClientMeta } from './access.types';
+import type { AuthContext, ClientMeta } from './access.types';
 
 export interface LoginInput {
   email: string;
@@ -494,12 +494,14 @@ export class AuthService {
   // ───────────────────────── Password change ─────────────────────────
 
   async changePassword(
-    tenantId: string,
-    userId: string,
+    auth: AuthContext,
     input: { currentPassword: string; newPassword: string },
     meta: ClientMeta,
   ): Promise<void> {
     validatePasswordPolicy(input.newPassword);
+    const tenantId = auth.user.tenantId;
+    const userId = auth.user.id;
+    const currentSessionId = auth.sessionId;
     await withSystemTx(tenantId, async (c) => {
       const u = await c.query<{ password_hash: string }>(`SELECT password_hash FROM users WHERE id = $1`, [userId]);
       const row = u.rows[0];
@@ -515,11 +517,11 @@ export class AuthService {
         `UPDATE users SET password_hash = $1, must_change_password = false WHERE id = $2`,
         [hash, userId],
       );
-      // إبطال كل الجلسات الأخرى (security best practice)
+      // إبطال كل الجلسات الأخرى فقط (نبقي جلسة المستخدم الحالية نشطة — أفضل ممارسة مع تحديث الواجهة)
       await c.query(
         `UPDATE sessions SET revoked_at = now(), revoked_reason = 'password_changed'
-          WHERE user_id = $1 AND revoked_at IS NULL`,
-        [userId],
+          WHERE user_id = $1 AND revoked_at IS NULL AND id <> $2`,
+        [userId, currentSessionId],
       );
       await writeAudit(
         c,
