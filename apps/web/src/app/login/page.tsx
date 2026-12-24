@@ -10,8 +10,8 @@ import { toast } from '@/components/toaster';
 export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
-  const [email, setEmail] = useState('owner@malaz.local');
-  const [password, setPassword] = useState('Malaz@1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -71,6 +71,7 @@ export default function LoginPage() {
               <div className="text-[10px] tracking-widest muted">MALAZ FAKHER</div>
             </div>
           </div>
+
           <h2 className="text-2xl font-bold">تسجيل الدخول</h2>
           <p className="mt-1 text-sm muted">أدخل بياناتك للوصول إلى لوحة التحكم</p>
 
@@ -84,7 +85,7 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 className="h-11 w-full rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] px-3.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
-                placeholder="owner@malaz.local"
+                placeholder="name@example.com"
               />
             </div>
             <div>
@@ -97,6 +98,7 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   className="h-11 w-full rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] px-3.5 pl-10 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                  placeholder="••••••••••"
                 />
                 <button type="button" onClick={() => setShow((v) => !v)} className="absolute left-3 top-1/2 -translate-y-1/2 muted hover:text-teal-600 cursor-pointer">
                   {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -108,15 +110,6 @@ export default function LoginPage() {
               التوجه للوحة التحكم
             </Button>
           </form>
-
-          <div className="mt-6 rounded-xl border border-dashed border-[color:var(--border)] p-3 text-[11px] leading-relaxed muted">
-            <div className="mb-1 font-semibold text-[color:var(--text)]">حسابات تجريبية / كلمة المرور Malaz@1234</div>
-            <div dir="ltr" className="font-mono text-[10px] leading-5">
-              owner@malaz.local • gm@malaz.local • manager.ruh@malaz.local
-              <br />
-              reception.ruh@malaz.local • cashier@malaz.local • accountant@malaz.local
-            </div>
-          </div>
         </div>
       </div>
     </div>
