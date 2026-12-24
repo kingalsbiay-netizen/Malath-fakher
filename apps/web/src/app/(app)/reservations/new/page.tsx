@@ -170,6 +170,8 @@ function NewReservationInner() {
   const [children, setChildren] = useState(0);
   const [notes, setNotes] = useState('');
   const [lookups, setLookups] = useState<{ sources: any[]; purposes: any[] }>({ sources: [], purposes: [] });
+  const selectedSource = lookups.sources.find((s) => s.id === sourceId);
+  const showExternalRef = !!selectedSource && selectedSource.code !== 'direct';
 
   // ── الوحدات ──
   const [available, setAvailable] = useState<any[]>([]);
@@ -617,16 +619,28 @@ function NewReservationInner() {
               ))}
             </select>
           </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium">
-              مصدر الحجز <span className="text-rose-600">*</span>
-            </label>
-            <select value={sourceId} onChange={(e) => setSourceId(e.target.value)} className={selectCls}>
-              <option value="">اختر مصدر الحجز</option>
-              {lookups.sources?.filter((s) => s.is_active !== false).map((s) => (
-                <option key={s.id} value={s.id}>{s.name_ar ?? s.name_en ?? s.code}</option>
-              ))}
-            </select>
+          <div className={showExternalRef ? 'sm:col-span-2' : ''}>
+            <div className={showExternalRef ? 'grid gap-3 sm:grid-cols-2' : ''}>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium">
+                  مصدر الحجز <span className="text-rose-600">*</span>
+                </label>
+                <select value={sourceId} onChange={(e) => { setSourceId(e.target.value); if (e.target.value === '') setExternalRef(''); }} className={selectCls}>
+                  <option value="">اختر مصدر الحجز</option>
+                  {lookups.sources?.filter((s) => s.is_active !== false).map((s) => (
+                    <option key={s.id} value={s.id}>{s.name_ar ?? s.name_en ?? s.code}</option>
+                  ))}
+                </select>
+              </div>
+              {showExternalRef && (
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium">
+                    رقم مصدر الحجز الخارجي
+                  </label>
+                  <input value={externalRef} onChange={(e) => setExternalRef(e.target.value)} placeholder="رقم مصدر الحجز الخارجي" className={inputCls} />
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -697,10 +711,6 @@ function NewReservationInner() {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium">مرجع خارجي (اختياري)</label>
-            <input value={externalRef} onChange={(e) => setExternalRef(e.target.value)} placeholder="رقم مرجع منصة الحجز..." className={inputCls} />
-          </div>
           <div>
             <label className="mb-1.5 block text-xs font-medium">ملاحظات</label>
             <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ملاحظات الحجز..." className={inputCls} />
