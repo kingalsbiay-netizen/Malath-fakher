@@ -18,7 +18,7 @@ DECLARE
   b bytea;
 BEGIN
   ts_ms := substring(int8send((extract(epoch FROM clock_timestamp()) * 1000)::bigint) FROM 3);
-  rnd := gen_random_bytes(10);
+  rnd := extensions.gen_random_bytes(10);
   b := ts_ms || rnd;
   b := set_byte(b, 6, (get_byte(b, 6) & 15) | 112);   -- version 7
   b := set_byte(b, 8, (get_byte(b, 8) & 63) | 128);   -- variant 10xx

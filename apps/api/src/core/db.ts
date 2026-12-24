@@ -20,12 +20,28 @@ export interface TenantContext {
   bypassBranch: boolean;
 }
 
+const configuredDatabaseUrl =
+  (process.env.NODE_ENV === 'test' || process.env.API_TEST_MODE === '1') && process.env.TEST_APP_DATABASE_URL
+    ? process.env.TEST_APP_DATABASE_URL
+    : env.APP_DATABASE_URL;
+let poolConnectionString = configuredDatabaseUrl;
+try {
+  const url = new URL(configuredDatabaseUrl);
+  url.searchParams.delete('sslmode');
+  url.searchParams.delete('uselibpqcompat');
+  poolConnectionString = url.toString();
+} catch {
+  // Leave non-URL connection strings unchanged.
+}
+
 const pool = new pg.Pool({
   // في وضع اختبار الـ API نستخدم قاعدة الاختبارات (TEST_APP_DATABASE_URL) تلقائياً
-  connectionString:
-    (process.env.NODE_ENV === 'test' || process.env.API_TEST_MODE === '1') && process.env.TEST_APP_DATABASE_URL
-      ? process.env.TEST_APP_DATABASE_URL
-      : env.APP_DATABASE_URL,
+  connectionString: poolConnectionString,
+  ssl:
+    env.APP_DATABASE_URL?.includes('sslmode=require') ||
+    env.APP_DATABASE_URL?.includes('.supabase.')
+      ? { rejectUnauthorized: false }
+      : undefined,
   max: process.env.VERCEL ? 2 : 20,
   idleTimeoutMillis: 30_000,
 });

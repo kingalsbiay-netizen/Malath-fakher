@@ -1,0 +1,10 @@
+/.git
+/node_modules
+/apps/*/.next
+/apps/*/dist
+/apps/*/out
+/apps/*/.vercel
+/packages/*/node_modules
+/.pgdata
+/.tmp
+/.npm-cache

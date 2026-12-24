@@ -12,6 +12,7 @@ export class HealthController {
   @ApiOperation({ summary: 'صحة الخادم + اتصال قاعدة البيانات/Redis (Health checks)' })
   async health() {
     let db: 'ok' | 'error' = 'ok';
+    let databaseError: string | null = null;
     try {
       await withTenantTx(
         { tenantId: '00000000-0000-7000-8000-000000000000', userId: null, branchIds: [], bypassBranch: false },
@@ -19,14 +20,18 @@ export class HealthController {
           await c.query('SELECT 1');
         },
       );
-    } catch {
+    } catch (error) {
       db = 'error';
+      databaseError =
+        error instanceof Error
+          ? `${error.name}${'code' in error && typeof error.code === 'string' ? `:${error.code}` : ''}:${error.message}`
+          : 'UnknownDatabaseError';
     }
     return {
       status: db === 'ok' ? 'ok' : 'degraded',
       service: 'malaz-fakher-api',
       version: process.env.npm_package_version ?? '0.1.0',
-      checks: { database: db },
+      checks: { database: db, ...(databaseError ? { databaseError } : {}) },
       timestamp: new Date().toISOString(),
     };
   }
