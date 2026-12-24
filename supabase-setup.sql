@@ -4469,3 +4469,13 @@ INSERT INTO "users" ("id", "tenant_id", "branch_id", "email", "phone", "full_nam
 
 -- webhooks (1 rows)
 INSERT INTO "webhooks" ("id", "tenant_id", "url", "description", "secret_encrypted", "events", "is_active", "last_triggered_at", "last_status_code", "failure_count", "created_at", "updated_at", "created_by", "updated_by", "deleted_at", "version") VALUES ('00000000-0000-7000-8000-000000000302', '00000000-0000-7000-8000-000000000001', 'https://example.com/hooks/malaz', 'Webhook تجريبي لأحداث الفوترة والحجوزات', NULL, '{invoice.issued,reservation.created,stay.checked_in}', 'true', NULL, NULL, '0', '2026-12-19 21:58:53.831324+03', '2026-12-19 21:58:53.831324+03', NULL, NULL, NULL, '1');
+
+-- ============================================================
+-- حساب المالك: omerh7259@gmail.com (كلمة مرور افتراضية Hh1234@ — تُغيّر من داخل النظام)
+-- ============================================================
+INSERT INTO "users" ("id", "tenant_id", "branch_id", "email", "phone", "full_name_ar", "full_name_en", "password_hash", "status", "is_owner", "must_change_password", "preferred_locale", "preferred_theme", "avatar_url", "two_factor_enabled", "two_factor_secret_encrypted", "two_factor_recovery_hashes", "last_login_at", "failed_login_attempts", "locked_until", "created_at", "updated_at", "created_by", "updated_by", "deleted_at", "version", "allowed_ips")
+VALUES ('00000000-0000-7000-8000-000000000a01', '00000000-0000-7000-8000-000000000001', '00000000-0000-7000-8000-000000000002', 'omerh7259@gmail.com', '+966500000000', 'عمر الملاذ', 'Omer Almalaz', 'scrypt$32768$8$1$sSrgPiXfMhy7DMgv+VjjQw==$KUL0014MPwcMus2JVT8BylMtY2USF5SdQ34KXVkoRJGHAExOlriLuJGC29jbwKu1oW0ayd4VQJwo3z+7f6trSw==', 'active', 'true', 'false', 'ar', 'system', NULL, 'false', NULL, '[]', NULL, '0', NULL, now(), now(), '00000000-0000-7000-8000-000000000014', '00000000-0000-7000-8000-000000000014', NULL, '1', '{}')
+ON CONFLICT DO NOTHING;
+INSERT INTO "user_branch_roles" ("id", "tenant_id", "user_id", "branch_id", "role_id", "all_branches", "is_primary", "created_at", "updated_at", "created_by", "updated_by", "deleted_at", "version")
+VALUES ('00000000-0000-7000-8000-000000000b01', '00000000-0000-7000-8000-000000000001', '00000000-0000-7000-8000-000000000a01', '00000000-0000-7000-8000-000000000002', '00000000-0000-7000-8000-00000000000a', 'true', 'true', now(), now(), '00000000-0000-7000-8000-000000000014', '00000000-0000-7000-8000-000000000014', NULL, '1')
+ON CONFLICT DO NOTHING;
