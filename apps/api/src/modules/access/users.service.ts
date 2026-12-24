@@ -276,8 +276,8 @@ export class UsersService {
       );
       await withSystemTx(auth.user.tenantId, (sc) =>
         sc.query(
-          `UPDATE sessions SET revoked_at = now(), revoked_reason = 'admin_revoked', revoked_by = $1 WHERE user_id = $2 AND revoked_at IS NULL`,
-          [auth.user.id, id],
+          `UPDATE sessions SET revoked_at = now(), revoked_reason = 'admin_revoked', revoked_by = $1 WHERE user_id = $2 AND revoked_at IS NULL AND id <> $3`,
+          [auth.user.id, id, auth.sessionId],
         ),
       );
       await writeAudit(
