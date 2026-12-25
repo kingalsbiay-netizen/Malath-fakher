@@ -202,6 +202,10 @@ export const api = {
     return request<any>(`/reservations${qs ? `?${qs}` : ''}`);
   },
   reservation: (id: string) => request<any>(`/reservations/${id}`),
+  transferUnit: (id: string, body: { from_unit_id: string; to_unit_id: string; notes?: string }) =>
+    request(`/reservations/${id}/transfer`, { method: 'POST', body: JSON.stringify(body) }),
+  transferBranch: (id: string, body: { branch_id: string; reason?: string }) =>
+    request(`/reservations/${id}/transfer-branch`, { method: 'POST', body: JSON.stringify(body) }),
   reservationStatement: (id: string) => request<any>(`/reservations/${id}/statement`),
   updateReservation: (id: string, body: Record<string, unknown>) =>
     request<any>(`/reservations/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),

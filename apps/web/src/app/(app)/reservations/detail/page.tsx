@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
-  ArrowRight, BadgeCheck, Banknote, BedDouble, Building2, CircleDollarSign, FileText, Lock, LogIn, LogOut,
+  ArrowRight, ArrowLeftRight, BadgeCheck, Banknote, BedDouble, Building2, CircleDollarSign, FileText, Lock, LogIn, LogOut,
   Pencil, Plus, Receipt, RotateCcw, Trash2, Users, X, XCircle, FileSignature,
 } from 'lucide-react';
 import { api, hasPermission } from '@/lib/api';
@@ -178,6 +178,53 @@ function ReservationContractInner() {
   const [newDepositVoucher, setNewDepositVoucher] = useState(false);
   const [depositVoucherForm, setDepositVoucherForm] = useState({ payment_method_id: '', payer_name: '', amount: '', reference_no: '', notes: '' });
   const [savingDepositVoucher, setSavingDepositVoucher] = useState(false);
+
+  // ── نقل الوحدة ──
+  const [transferFor, setTransferFor] = useState<any | null>(null);
+  const [transferBoard, setTransferBoard] = useState<any[]>([]);
+  const [transferBranches, setTransferBranches] = useState<any[]>([]);
+  const [transferMode, setTransferMode] = useState<'unit' | 'branch'>('unit');
+  const [transferToUnitId, setTransferToUnitId] = useState('');
+  const [transferToBranchId, setTransferToBranchId] = useState('');
+  const [transferReason, setTransferReason] = useState('');
+
+  const openTransfer = useCallback((u: any) => {
+    setTransferFor(u);
+    setTransferMode('unit');
+    setTransferToUnitId('');
+    setTransferToBranchId('');
+    setTransferReason('');
+    const branchId = data?.branch_id;
+    api.unitBoard({}).then((b: any) => {
+      const units = (b?.units ?? []) as any[];
+      const srcUnitId = u.unit_id ?? u.id;
+      // الوحدات المتاحة للنقل: نفس الفرع، غير مشغولة/معطلة، ونوع مطابق للوحدة المصدر
+      setTransferBoard(units.filter((x: any) =>
+        (branchId ? x.branch_id === branchId : true) &&
+        (x.unit_id ?? x.id) !== srcUnitId &&
+        ['vacant_clean', 'vacant_dirty', 'awaiting_checkin'].includes(x.board_status ?? x.status) &&
+        (x.unit_type_id === u.unit_type_id || !u.unit_type_id),
+      ));
+    }).catch(() => setTransferBoard([]));
+    api.branches().then((b: any) => {
+      const rows = (b?.data ?? b ?? []) as any[];
+      setTransferBranches(rows.filter((x: any) => x.id !== branchId && x.status !== 'archived'));
+    }).catch(() => setTransferBranches([]));
+  }, [data?.branch_id]);
+
+  const submitTransfer = async () => {
+    if (!transferFor) return;
+    const reason = transferReason.trim();
+    if (!reason) return toast('اكتب سبب النقل (مطلوب)', 'err');
+    if (transferMode === 'unit') {
+      if (!transferToUnitId) return toast('اختر الوحدة البديلة', 'err');
+      await act(() => api.transferUnit(id, { from_unit_id: transferFor.unit_id ?? transferFor.id, to_unit_id: transferToUnitId, notes: reason }), 'تم نقل الوحدة بنجاح ✓');
+    } else {
+      if (!transferToBranchId) return toast('اختر الفرع الوجهة', 'err');
+      await act(() => api.transferBranch(id, { branch_id: transferToBranchId, reason }), 'تم نقل الحجز إلى الفرع الآخر بنجاح ✓');
+    }
+    setTransferFor(null);
+  };
 
   const canUpdate = hasPermission(user, 'reservations.update');
   const canEditDates = hasPermission(user, 'reservations.dates.update');
@@ -791,6 +838,7 @@ function ReservationContractInner() {
                         <th className="px-3 py-2 text-right font-medium">دخول في</th>
                         <th className="px-3 py-2 text-right font-medium">خروج في</th>
                         <th className="px-3 py-2 text-right font-medium">الحالة</th>
+                        <th className="px-3 py-2 text-right font-medium">نقل</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -831,11 +879,23 @@ function ReservationContractInner() {
                             <td className="px-3 py-2.5" dir="ltr">{riyadhDate(u.actual_check_in ?? u.checked_in_at) || '—'}</td>
                             <td className="px-3 py-2.5" dir="ltr">{riyadhDate(u.actual_check_out ?? u.expected_check_out ?? u.checked_out_at) || '—'}</td>
                             <td className="px-3 py-2.5"><StatusBadge status={u.status} /></td>
+                            <td className="px-3 py-2.5">
+                              {canUpdate && ['reserved', 'checked_in'].includes(u.status) && !isFinal && (
+                                <button
+                                  type="button"
+                                  title="نقل الوحدة (وحدة أخرى أو فرع آخر) مع سبب النقل"
+                                  onClick={() => openTransfer(u)}
+                                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-900/20"
+                                >
+                                  <ArrowLeftRight className="h-4 w-4" />
+                                </button>
+                              )}
+                            </td>
                           </tr>
                         );
                       })}
                       {!(r.units ?? []).length && (
-                        <tr><td colSpan={8} className="px-3 py-4 text-center muted">لا توجد وحدات</td></tr>
+                        <tr><td colSpan={9} className="px-3 py-4 text-center muted">لا توجد وحدات</td></tr>
                       )}
                     </tbody>
                   </table>
@@ -1449,6 +1509,79 @@ function ReservationContractInner() {
               <Button variant="outline" onClick={() => setNewDepositVoucher(false)}>تجاهل</Button>
               <Button disabled={savingDepositVoucher} onClick={() => void submitDepositVoucher()} className="bg-sky-600 hover:bg-sky-700">
                 {savingDepositVoucher ? 'جارٍ الإضافة...' : 'إضافة سند'}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {transferFor && (
+        <Modal title={`نقل الوحدة ${transferFor.unit_code ?? ''}`} onClose={() => setTransferFor(null)}>
+          <div className="space-y-4">
+            <div className="flex overflow-hidden rounded-xl border border-[color:var(--border)]">
+              <button
+                type="button"
+                onClick={() => setTransferMode('unit')}
+                className={`flex-1 py-2 text-xs font-medium cursor-pointer ${transferMode === 'unit' ? 'bg-teal-700 text-white' : 'muted hover:bg-slate-50 dark:hover:bg-slate-800'}`}
+              >
+                إلى وحدة أخرى (نفس الفرع)
+              </button>
+              <button
+                type="button"
+                onClick={() => setTransferMode('branch')}
+                className={`flex-1 py-2 text-xs font-medium cursor-pointer ${transferMode === 'branch' ? 'bg-teal-700 text-white' : 'muted hover:bg-slate-50 dark:hover:bg-slate-800'}`}
+              >
+                إلى فرع آخر
+              </button>
+            </div>
+
+            {transferMode === 'unit' ? (
+              <div>
+                <label className={labelCls}>الوحدة البديلة *</label>
+                {transferBoard.length ? (
+                  <select value={transferToUnitId} onChange={(e) => setTransferToUnitId(e.target.value)} className={inputCls}>
+                    <option value="">اختر الوحدة البديلة...</option>
+                    {transferBoard.map((x: any) => (
+                      <option key={x.id} value={x.id}>
+                        {x.code ?? x.unit_code} — {x.unit_type_name ?? ''} {x.building_name ? `(${x.building_name})` : ''} {x.floor_number ? `ط${x.floor_number}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <p className="rounded-xl border border-dashed border-[color:var(--border)] p-3 text-xs muted">
+                    جارٍ تحميل الوحدات المتاحة... (تظهر فقط الوحدات المتاحة من نفس نوع الوحدة)
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div>
+                <label className={labelCls}>الفرع الوجهة *</label>
+                <select value={transferToBranchId} onChange={(e) => setTransferToBranchId(e.target.value)} className={inputCls}>
+                  <option value="">اختر الفرع...</option>
+                  {transferBranches.map((x: any) => (
+                    <option key={x.id} value={x.id}>{x.name_ar ?? x.name ?? x.code}</option>
+                  ))}
+                </select>
+                <p className="mt-1.5 text-[11px] muted">نقل الفرع متاح للحجوزات غير المسجّل دخولها — تُنقل الوحدات والكشف إلى الفرع الآخر.</p>
+              </div>
+            )}
+
+            <div>
+              <label className={labelCls}>سبب النقل * <span className="text-rose-600">(يُسجَّل في سجل الحجز)</span></label>
+              <textarea
+                rows={3}
+                value={transferReason}
+                onChange={(e) => setTransferReason(e.target.value)}
+                className="w-full rounded-xl border border-[color:var(--border)] bg-[color:var(--bg)] p-3 text-sm outline-none focus:border-teal-500"
+                placeholder="مثال: ضجيج من الوحدة / طلب النزيل / عطل مفاجئ..."
+              />
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setTransferFor(null)}>تجاهل</Button>
+              <Button disabled={busy} onClick={() => void submitTransfer()} className="bg-teal-700 hover:bg-teal-800">
+                {busy ? <RotateCcw className="h-4 w-4 animate-spin" /> : <ArrowLeftRight className="h-4 w-4" />}
+                تأكيد النقل
               </Button>
             </div>
           </div>
