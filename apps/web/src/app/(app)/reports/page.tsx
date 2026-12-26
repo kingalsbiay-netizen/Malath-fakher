@@ -1,19 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BarChart3, CalendarDays, Download, Landmark, PiggyBank, TrendingUp, Wallet } from 'lucide-react';
+import { BarChart3, CalendarDays, Download, Landmark, PiggyBank, Printer, Receipt, TrendingUp, Wallet } from 'lucide-react';
 import { api, getActiveBranchId } from '@/lib/api';
 import { Badge, StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/toaster';
 
-type TabKey = 'occupancy' | 'financial' | 'operations' | 'balances';
+type TabKey = 'occupancy' | 'financial' | 'operations' | 'balances' | 'vouchers';
 
 const tabs: Array<{ key: TabKey; label: string; icon: typeof BarChart3 }> = [
   { key: 'occupancy', label: 'الإشغال والإيراد', icon: BarChart3 },
   { key: 'financial', label: 'الملخص المالي', icon: TrendingUp },
   { key: 'operations', label: 'الوصول والمغادرة', icon: CalendarDays },
   { key: 'balances', label: 'الأرصدة والتأمينات', icon: Wallet },
+  { key: 'vouchers', label: 'السندات (قبض وصرف)', icon: Receipt },
 ];
 
 function fmtDate(d: Date) {
@@ -55,6 +56,9 @@ export default function ReportsPage() {
   const [balances, setBalances] = useState<any[]>([]);
   const [deposits, setDeposits] = useState<any[]>([]);
   const [bank, setBank] = useState<any[]>([]);
+  const [vouchers, setVouchers] = useState<any[]>([]);
+  const [vouchersLoading, setVouchersLoading] = useState(false);
+  const [voucherType, setVoucherType] = useState<'all' | 'receipt' | 'payment'>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -108,6 +112,96 @@ export default function ReportsPage() {
   const exportRevenue = () => {
     downloadCsv(`revenue-by-unit-${from}_${to}.csv`, ['unit_code', 'unit_type', 'revenue', 'tax'], revenue?.rows ?? []);
   };
+
+  // ───────── تقرير السندات (قبض وصرف) ─────────
+  const loadVouchers = useCallback(async () => {
+    setVouchersLoading(true);
+    try {
+      const bid = branchId || getActiveBranchId() || undefined;
+      const fromTs = `${from}T00:00:00+03:00`;
+      const toTs = `${to}T23:59:59+03:00`;
+      const [rc, pc] = await Promise.all([
+        api.receiptVouchers({ branchId: bid, from: fromTs, to: toTs, pageSize: '100' }).catch(() => ({ rows: [] })),
+        api.paymentVouchers({ branchId: bid, from: fromTs, to: toTs, pageSize: '100' }).catch(() => ({ rows: [] })),
+      ]);
+      const receipts = (rc?.rows ?? rc?.data ?? []).map((v: any) => ({ ...v, kind: 'قبض', party: v.payer_name }));
+      const payments = (pc?.rows ?? pc?.data ?? []).map((v: any) => ({ ...v, kind: 'صرف', party: v.payee_name }));
+      const merged = [...receipts, ...payments].sort(
+        (a: any, b: any) => new Date(b.payment_time ?? b.created_at ?? 0).getTime() - new Date(a.payment_time ?? a.created_at ?? 0).getTime(),
+      );
+      setVouchers(merged);
+    } finally {
+      setVouchersLoading(false);
+    }
+  }, [from, to, branchId]);
+
+  const filteredVouchers = useMemo(
+    () => vouchers.filter((v: any) =>
+      voucherType === 'all' || (voucherType === 'receipt' ? v.kind === 'قبض' : v.kind === 'صرف'),
+    ),
+    [vouchers, voucherType],
+  );
+
+  const vouchersTotals = useMemo(() => {
+    const inSum = vouchers.filter((v: any) => v.status === 'issued' && v.kind === 'قبض').reduce((s: number, v: any) => s + Number(v.amount ?? 0), 0);
+    const outSum = vouchers.filter((v: any) => v.status === 'issued' && v.kind === 'صرف').reduce((s: number, v: any) => s + Number(v.amount ?? 0), 0);
+    return { inSum, outSum, net: inSum - outSum };
+  }, [vouchers]);
+
+  const exportVouchersCsv = () => {
+    downloadCsv(
+      `vouchers-${from}_${to}.csv`,
+      ['kind', 'display_number', 'payment_time', 'party', 'purpose', 'payment_method', 'amount', 'currency', 'status'],
+      filteredVouchers.map((v: any) => ({ ...v, payment_time: v.payment_time ? new Date(v.payment_time).toLocaleString('ar-SA') : '' })),
+    );
+  };
+
+  const printVouchers = () => {
+    const w = window.open('', '_blank');
+    if (!w) return toast('اسمح بالنوافذ المنبثقة للطباعة', 'err');
+    const rows = filteredVouchers.map((v: any) => `
+      <tr>
+        <td>${v.kind === 'قبض' ? 'سند قبض' : 'سند صرف'}</td>
+        <td>${v.display_number ?? v.voucher_number ?? ''}</td>
+        <td>${v.payment_time ? new Date(v.payment_time).toLocaleString('ar-SA') : ''}</td>
+        <td>${v.party ?? ''}</td>
+        <td>${v.purpose ?? ''}</td>
+        <td>${v.payment_method ?? ''}</td>
+        <td style="direction:ltr;text-align:left">${Number(v.amount ?? 0).toLocaleString('en')} ${v.currency ?? 'SAR'}</td>
+        <td>${v.status === 'issued' ? 'صادر' : v.status === 'cancelled' ? 'ملغى' : v.status}</td>
+      </tr>`).join('');
+    w.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>تقرير السندات ${from} — ${to}</title>
+      <style>
+        body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; padding: 24px; color: #111; }
+        h1 { font-size: 20px; margin-bottom: 4px; }
+        .meta { color: #666; font-size: 12px; margin-bottom: 16px; }
+        .totals { display: flex; gap: 12px; margin-bottom: 16px; }
+        .totals div { border: 1px solid #ddd; border-radius: 10px; padding: 10px 16px; font-size: 13px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: right; }
+        th { background: #f0fdfa; }
+        tr:nth-child(even) td { background: #fafafa; }
+        @media print { button { display: none; } }
+      </style></head><body>
+      <h1>ملاذ فاخر — تقرير السندات (قبض وصرف)</h1>
+      <div class="meta">الفترة: ${from} إلى ${to} — عدد السندات: ${filteredVouchers.length}</div>
+      <div class="totals">
+        <div>إجمالي المقبوضات: <b>${vouchersTotals.inSum.toLocaleString('en')}</b></div>
+        <div>إجمالي المدفوعات: <b>${vouchersTotals.outSum.toLocaleString('en')}</b></div>
+        <div>الصافي: <b>${vouchersTotals.net.toLocaleString('en')}</b></div>
+      </div>
+      <table>
+        <thead><tr><th>النوع</th><th>السند</th><th>التاريخ</th><th>${'المستلم/المستفيد'}</th><th>الغرض</th><th>طريقة الدفع</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="8" style="text-align:center">لا توجد سندات</td></tr>'}</tbody>
+      </table>
+      <script>window.onload = () => window.print();<\/script>
+      </body></html>`);
+    w.document.close();
+  };
+
+  useEffect(() => {
+    if (tab === 'vouchers') void loadVouchers();
+  }, [tab, loadVouchers]);
 
   return (
     <div className="space-y-5">
@@ -413,6 +507,98 @@ export default function ReportsPage() {
                       <td className="px-4 py-3 text-xs">{money(d.refunded_amount)}</td>
                       <td className="px-4 py-3 text-xs font-semibold">{money(d.remaining)}</td>
                       <td className="px-4 py-3"><Badge tone={d.status === 'refunded' ? 'slate' : 'amber'}>{d.status}</Badge></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ───────── السندات (قبض وصرف) ───────── */}
+      {tab === 'vouchers' && (
+        <div className="space-y-4">
+          {/* بطاقات الملخص — كما في التصميم */}
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="card border-emerald-200 bg-emerald-50/60 p-4 dark:border-emerald-900/50 dark:bg-emerald-900/15">
+              <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">المقبوضات (سندات القبض)</div>
+              <div className="mt-2 text-2xl font-bold text-emerald-700 dark:text-emerald-300" dir="ltr">{vouchersTotals.inSum.toLocaleString('en')} SAR</div>
+              <div className="mt-1 text-[11px] muted">{vouchers.filter((v: any) => v.kind === 'قبض' && v.status === 'issued').length} سند</div>
+            </div>
+            <div className="card border-rose-200 bg-rose-50/60 p-4 dark:border-rose-900/50 dark:bg-rose-900/15">
+              <div className="text-xs font-semibold text-rose-700 dark:text-rose-300">المدفوعات (سندات الصرف)</div>
+              <div className="mt-2 text-2xl font-bold text-rose-700 dark:text-rose-300" dir="ltr">{vouchersTotals.outSum.toLocaleString('en')} SAR</div>
+              <div className="mt-1 text-[11px] muted">{vouchers.filter((v: any) => v.kind === 'صرف' && v.status === 'issued').length} سند</div>
+            </div>
+            <div className="card border-sky-200 bg-sky-50/60 p-4 dark:border-sky-900/50 dark:bg-sky-900/15">
+              <div className="text-xs font-semibold text-sky-700 dark:text-sky-300">الصافي (مقبوضات − مدفوعات)</div>
+              <div className="mt-2 text-2xl font-bold text-sky-700 dark:text-sky-300" dir="ltr">{vouchersTotals.net.toLocaleString('en')} SAR</div>
+              <div className="mt-1 text-[11px] muted">خلال الفترة المحددة</div>
+            </div>
+          </div>
+
+          {/* أدوات التقرير */}
+          <div className="card flex flex-wrap items-center gap-2 p-3">
+            <div className="flex overflow-hidden rounded-xl border border-[color:var(--border)]">
+              {([['all', 'الكل'], ['receipt', 'قبض'], ['payment', 'صرف']] as const).map(([k, label]) => (
+                <button
+                  key={k}
+                  onClick={() => setVoucherType(k)}
+                  className={`px-4 py-2 text-xs font-medium cursor-pointer ${voucherType === k ? 'bg-teal-700 text-white' : 'muted hover:bg-slate-50 dark:hover:bg-slate-800'}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <Button size="sm" variant="outline" onClick={() => void loadVouchers()}>
+              <Download className="h-3.5 w-3.5" /> تحديث
+            </Button>
+            <Button size="sm" variant="outline" onClick={printVouchers}>
+              <Printer className="h-3.5 w-3.5" /> طباعة / PDF
+            </Button>
+            <Button size="sm" variant="outline" onClick={exportVouchersCsv}>
+              <Download className="h-3.5 w-3.5" /> تحميل Excel (CSV)
+            </Button>
+            <span className="text-[11px] muted">الفترة: {from} → {to}</span>
+          </div>
+
+          {/* الجدول التفصيلي */}
+          <div className="card overflow-hidden">
+            <div className="border-b border-[color:var(--border)] px-5 py-4 text-sm font-bold">تفاصيل السندات ({filteredVouchers.length})</div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[900px] text-sm">
+                <thead>
+                  <tr className="border-b border-[color:var(--border)] text-xs text-slate-500">
+                    <th className="px-4 py-3 text-right font-medium">النوع</th>
+                    <th className="px-4 py-3 text-right font-medium">رقم السند</th>
+                    <th className="px-4 py-3 text-right font-medium">التاريخ والوقت</th>
+                    <th className="px-4 py-3 text-right font-medium">المستلم / المستفيد</th>
+                    <th className="px-4 py-3 text-right font-medium">الغرض</th>
+                    <th className="px-4 py-3 text-right font-medium">طريقة الدفع</th>
+                    <th className="px-4 py-3 text-right font-medium">المبلغ</th>
+                    <th className="px-4 py-3 text-right font-medium">الحالة</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {vouchersLoading && <tr><td colSpan={8} className="px-4 py-6 text-center text-xs muted">جارٍ التحميل...</td></tr>}
+                  {!vouchersLoading && filteredVouchers.length === 0 && <tr><td colSpan={8} className="px-4 py-10 text-center text-sm muted">لا توجد سندات في هذه الفترة</td></tr>}
+                  {!vouchersLoading && filteredVouchers.map((v: any) => (
+                    <tr key={v.id} className="border-b border-[color:var(--border)] last:border-0">
+                      <td className="px-4 py-3 text-xs">
+                        <Badge tone={v.kind === 'قبض' ? 'emerald' : 'rose'}>{v.kind}</Badge>
+                      </td>
+                      <td className="px-4 py-3 text-xs font-mono">{v.display_number ?? v.voucher_number}</td>
+                      <td className="px-4 py-3 text-xs">{v.payment_time ? new Date(v.payment_time).toLocaleString('ar-SA') : '—'}</td>
+                      <td className="px-4 py-3 text-xs">{v.party ?? '—'}</td>
+                      <td className="px-4 py-3 text-xs">{v.purpose ?? '—'}</td>
+                      <td className="px-4 py-3 text-xs">{v.payment_method ?? '—'}</td>
+                      <td className={`px-4 py-3 text-xs font-semibold ${v.kind === 'قبض' ? 'text-emerald-600' : 'text-rose-600'}`}>{money(v.amount)} {v.currency ?? ''}</td>
+                      <td className="px-4 py-3 text-xs">
+                        <Badge tone={v.status === 'issued' ? 'emerald' : v.status === 'cancelled' ? 'slate' : 'amber'}>
+                          {v.status === 'issued' ? 'صادر' : v.status === 'cancelled' ? 'ملغى' : v.status}
+                        </Badge>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
