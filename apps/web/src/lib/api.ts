@@ -327,6 +327,7 @@ export const api = {
   createGuest: (body: Record<string, unknown>) => request<any>('/crm/guests', jsonBody(body)),
   lookups: () => request<any>('/crm/lookups'),
   companies: (q: Record<string, string | undefined> = {}) => request<any>(withQuery('/crm/companies', q)),
+  createCompany: (body: Record<string, unknown>) => request<any>('/crm/companies', { method: 'POST', body: JSON.stringify(body) }),
   pricingQuote: (body: Record<string, unknown>) => request<any>('/pricing/quote', jsonBody(body)),
   unitTypes: (q: Record<string, string | undefined> = {}) => {
     const p = new URLSearchParams();

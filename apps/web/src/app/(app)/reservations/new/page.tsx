@@ -21,6 +21,7 @@ import {
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/toaster';
+import { CompanyPicker } from '@/components/company-picker';
 
 function todayPlus(days: number) {
   const d = new Date();
@@ -183,6 +184,9 @@ function NewReservationInner() {
 
   // ── العميل ──
   const [guestMode, setGuestMode] = useState<'existing' | 'quick' | 'new' | null>(null);
+  // الشركة المتعاقدة
+  const [companyPickerOpen, setCompanyPickerOpen] = useState(false);
+  const [company, setCompany] = useState<{ id: string; name_ar: string } | null>(null);
   const [guestQuery, setGuestQuery] = useState('');
   const [guests, setGuests] = useState<any[]>([]);
   const [selectedGuest, setSelectedGuest] = useState<any | null>(null);
@@ -457,6 +461,7 @@ function NewReservationInner() {
       const body: Record<string, unknown> = {
         branch_id: picked[0].branch_id,
         booking_type: bookingType,
+        company_id: company?.id ?? undefined,
         status: andCheckIn ? 'confirmed' : status,
         purpose_id: purposeId || undefined,
         source_id: sourceId || undefined,
@@ -1283,6 +1288,42 @@ function NewReservationInner() {
           </Button>
         </div>
       </div>
+
+      {/* الشركة المتعاقدة */}
+      <div className="card space-y-3 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-bold">
+            <Building2 className="h-4 w-4 text-teal-600" /> الشركة المتعاقدة <span className="text-[11px] font-normal muted">(اختياري — للحجوزات التعاقدية)</span>
+          </h2>
+          <button
+            type="button"
+            onClick={() => setCompanyPickerOpen(true)}
+            className="flex h-9 items-center gap-1.5 rounded-xl border border-teal-500/50 bg-teal-50/60 px-3 text-xs font-semibold text-teal-700 hover:bg-teal-100 dark:bg-teal-900/20 dark:text-teal-300 cursor-pointer"
+          >
+            <Building2 className="h-3.5 w-3.5" /> اختر شركة متعاقدة
+          </button>
+        </div>
+        {company && (
+          <div className="flex items-center justify-between rounded-xl border border-teal-300 bg-teal-50/70 px-4 py-3 dark:border-teal-800 dark:bg-teal-900/20">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-teal-600 text-white">
+                <Building2 className="h-4 w-4" />
+              </span>
+              <div>
+                <div className="text-sm font-semibold">{company.name_ar}</div>
+                <div className="text-[11px] muted">الشركة المتعاقدة للحجز</div>
+              </div>
+            </div>
+            <button type="button" onClick={() => setCompany(null)} className="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">إزالة</button>
+          </div>
+        )}
+      </div>
+
+      <CompanyPicker
+        open={companyPickerOpen}
+        onClose={() => setCompanyPickerOpen(false)}
+        onPick={(c) => setCompany({ id: c.id, name_ar: c.name_ar })}
+      />
     </div>
   );
 }
