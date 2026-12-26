@@ -80,7 +80,7 @@ export const env = {
 
   AUTH_LOCKOUT_MAX_ATTEMPTS: num(process.env.AUTH_LOCKOUT_MAX_ATTEMPTS, 5),
   AUTH_LOCKOUT_MINUTES: num(process.env.AUTH_LOCKOUT_MINUTES, 15),
-  AUTH_PASSWORD_MIN_LENGTH: num(process.env.AUTH_PASSWORD_MIN_LENGTH, 10),
+  AUTH_PASSWORD_MIN_LENGTH: num(process.env.AUTH_PASSWORD_MIN_LENGTH, 6),
   AUTH_2FA_ISSUER: process.env.AUTH_2FA_ISSUER ?? 'Malaz Fakher',
   AUTH_TOTP_WINDOW: num(process.env.AUTH_TOTP_WINDOW, 1),
 } as const;

@@ -213,7 +213,7 @@ function AccountTab() {
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
-    if (newPassword.length < 10) return toast('كلمة المرور الجديدة يجب أن تكون 10 أحرف على الأقل', 'err');
+    if (newPassword.length < 6) return toast('كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل', 'err');
     if (newPassword !== confirm) return toast('كلمتا المرور غير متطابقتين', 'err');
     setBusy(true);
     try {
@@ -239,7 +239,7 @@ function AccountTab() {
           <input type="password" dir="ltr" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className={inputCls} placeholder="••••••••" />
         </div>
         <div>
-          <label className={labelCls}>كلمة المرور الجديدة (10 أحرف على الأقل)</label>
+          <label className={labelCls}>كلمة المرور الجديدة (6 أحرف على الأقل)</label>
           <input type="password" dir="ltr" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={inputCls} placeholder="••••••••••" />
         </div>
         <div>
