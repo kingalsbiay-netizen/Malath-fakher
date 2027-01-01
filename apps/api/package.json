@@ -4,7 +4,7 @@
   "private": true,
   "description": "خادم ملاذ فاخر — NestJS Modular Monolith + REST OpenAPI (المرحلة 2+: المصادقة، الفروع، المستخدمون، الأدوار، Audit)",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "npm run generate -w @malaz/db && tsc -p tsconfig.json",
     "start": "node dist/main.js",
     "start:dev": "tsx watch src/main.ts",
     "test": "node scripts/test-runner.mjs",

@@ -103,6 +103,7 @@ npm run build && npm run start -w @malaz/web   # تشغيل الواجهة (http
 
 ### النشر على Vercel
 يمكن نشر الواجهة وخادم NestJS كدوال serverless في مشروعي Vercel منفصلين، مع إبقاء PostgreSQL على خدمة خارجية. راجع [دليل النشر على Vercel](docs/deployment/vercel.md) لخطوات إعداد المشروعين ومتغيرات البيئة.
+بعد النشر، يكون جذر واجهة المشروع على `https://malath-fakher.vercel.app/` ومسار الحجوزات على `https://malath-fakher.vercel.app/reservations`؛ ويجب ضبط Root Directory إلى `apps/web` دون استخدام `/reservations` كـ base path.
 
 ### نقاط نهاية المرحلة 2 (مختصر)
 - `POST /auth/login` → رموز الجلسة أو `pending2fa` + `tempToken`

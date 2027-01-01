@@ -65,11 +65,15 @@ npm run db:setup
 2. **Root Directory:** `apps/web` — **Framework Preset:** `Next.js` (اكتشاف تلقائي).
 3. أضف متغير البيئة `NEXT_PUBLIC_API_URL` = `https://<api-domain>` (بدون `/api/v1` وبدون `/` في النهاية) لكل البيئات. البناء يفشل برسالة واضحة إن لم تُضبط القيمة (حماية في `next.config.ts`).
 4. انشر المشروع. إعداد `rewrites` في `next.config.ts` يمرّر `/api/v1/*` من نطاق الواجهة إلى نطاق API، لذا لا حاجة لإعداد CORS إضافي.
+   - النطاق الأساسي للواجهة: `https://malath-fakher.vercel.app/`
+   - مسار الحجوزات: `https://malath-fakher.vercel.app/reservations`
+   - لا تضبط `basePath` إلى `/reservations`; فهو مسار صفحة داخل التطبيق وليس مجلد نشر أو جذر المشروع.
 5. بعد أي تغيير في `NEXT_PUBLIC_API_URL` أو في نطاق API أعد نشر الواجهة (القيمة تُدمج وقت البناء).
 
 ## 4) التحقق النهائي
 
-- افتح `https://<web-domain>/login` وسجّل الدخول بحساب المالك وكلمة المرور التي وضعتها في `MALAZ_SEED_PASSWORD`.
+- افتح `https://malath-fakher.vercel.app/login` وسجّل الدخول بحساب المالك وكلمة المرور التي وضعتها في `MALAZ_SEED_PASSWORD`.
+- تحقق من صفحة الحجوزات عبر `https://malath-fakher.vercel.app/reservations`.
 - تحقق من تحميل لوحة التحكم والوحدات والحجوزات (الطلبات تمر عبر `/api/v1` → API).
 - ملف `apps/web/public/config.js` يترك `window.MALAZ_API_URL` فارغاً افتراضياً ليعمل عبر المسار النسبي `/api/v1` (rewrite). على استضافة ثابتة مثل InfinityFree عدّل `config.js` وضع `https://<api-domain>` بدلاً من القيمة الفارغة.
 
