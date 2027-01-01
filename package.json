@@ -26,5 +26,8 @@
     "api:build": "npm run build -w @malaz/api",
     "dev": "npm run dev -w @malaz/web",
     "build": "npm run build -w @malaz/web"
+  },
+  "dependencies": {
+    "xlsx": "^0.18.5"
   }
 }

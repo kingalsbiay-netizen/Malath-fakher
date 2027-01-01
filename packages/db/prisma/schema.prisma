@@ -1797,3 +1797,131 @@ model DomainEvent {
 
   @@map("domain_events")
 }
+
+// ───────────────────────────── 0011 ACCOUNTING ─────────────────────────────
+
+enum GlAccountType {
+  asset // أصل
+  liability // التزام
+  equity // حقوق ملكية
+  revenue // إيراد
+  expense // مصروف
+  @@map("gl_account_type")
+}
+
+enum GlJournalStatus {
+  draft
+  posted
+  cancelled
+  @@map("gl_journal_status")
+}
+
+model GlAccount {
+  id              String        @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id       String        @db.Uuid
+  code            String        @unique
+  old_code        String?
+  name_ar         String
+  name_en         String?
+  type            GlAccountType
+  statement_item  String? // بند القائمة
+  is_control      Boolean       @default(false)
+  sub_ledger_type String? // نوع الدفتر المساعد (guest, company, cash, employee, etc.)
+  parent_id       String?       @db.Uuid
+  is_active       Boolean       @default(true)
+  created_at      DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime      @default(now()) @db.Timestamptz(6)
+  created_by      String?       @db.Uuid
+  updated_by      String?       @db.Uuid
+  deleted_at      DateTime?     @db.Timestamptz(6)
+  version         Int           @default(1)
+
+  @@map("gl_accounts")
+}
+
+model GlDepartment {
+  id         String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id  String    @db.Uuid
+  code       String
+  name_ar    String
+  name_en    String?
+  is_active  Boolean   @default(true)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at DateTime  @default(now()) @db.Timestamptz(6)
+  created_by String?   @db.Uuid
+  updated_by String?   @db.Uuid
+  deleted_at DateTime? @db.Timestamptz(6)
+  version    Int       @default(1)
+
+  @@unique([tenant_id, code])
+  @@map("gl_departments")
+}
+
+model GlAccountMapping {
+  id            String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id     String   @db.Uuid
+  branch_id     String?  @db.Uuid
+  department_id String?  @db.Uuid
+  account_id    String   @db.Uuid
+  is_allowed    Boolean  @default(true)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("gl_account_mappings")
+}
+
+model GlJournalEntry {
+  id             String          @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id      String          @db.Uuid
+  branch_id      String          @db.Uuid
+  entry_number   BigInt
+  display_number String? // الترقيم بلا فجوات (Branch-Type-Year-Seq)
+  doc_type       String // نوع المستند (JV, RV, PV, etc.)
+  doc_date       DateTime        @db.Date
+  description    String
+  status         GlJournalStatus @default(draft)
+  currency       String          @default("SAR") @db.Char(3)
+  total_debit    Decimal         @db.Decimal(14, 2)
+  total_credit   Decimal         @db.Decimal(14, 2)
+  reference_type String?
+  reference_id   String?         @db.Uuid
+  posted_at      DateTime?       @db.Timestamptz(6)
+  posted_by      String?         @db.Uuid
+  created_at     DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime        @default(now()) @db.Timestamptz(6)
+  created_by     String?         @db.Uuid
+  updated_by     String?         @db.Uuid
+  version        Int             @default(1)
+
+  @@map("gl_journal_entries")
+}
+
+model GlJournalLine {
+  id            String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id     String   @db.Uuid
+  entry_id      String   @db.Uuid
+  account_id    String   @db.Uuid
+  branch_id     String   @db.Uuid // البعد الأول
+  department_id String?  @db.Uuid // البعد الثاني
+  cash_box_id   String?  @db.Uuid // البعد الثالث
+  description   String?
+  debit         Decimal  @default(0) @db.Decimal(14, 2)
+  credit        Decimal  @default(0) @db.Decimal(14, 2)
+  sub_ledger_id String?  @db.Uuid // رابط للدفتر المساعد (GuestId, CompanyId, etc.)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("gl_journal_lines")
+}
+
+model GlPostingRule {
+  id                String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenant_id         String   @db.Uuid
+  event_type        String // (stay_night, service, receipt, etc.)
+  description       String
+  debit_account_id  String   @db.Uuid
+  credit_account_id String   @db.Uuid
+  is_active         Boolean  @default(true)
+  created_at        DateTime @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("gl_posting_rules")
+}

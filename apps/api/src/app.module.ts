@@ -9,6 +9,8 @@ import { BranchesController } from './modules/access/branches.controller';
 import { BranchesService } from './modules/access/branches.service';
 import { AuditController } from './modules/audit/audit.controller';
 import { AuditService } from './modules/audit/audit.service';
+import { NightAuditController } from './modules/audit/night-audit.controller';
+import { NightAuditService } from './modules/audit/night-audit.service';
 import { HealthController } from './modules/platform/health.controller';
 import { BuildingsController, FloorsController } from './modules/property/buildings.controller';
 import { UnitTypesController } from './modules/property/unit-types.controller';
@@ -36,6 +38,12 @@ import { NotificationsService } from './modules/notifications/notifications.serv
 import { SyncController } from './modules/sync/sync.controller';
 import { SyncService } from './modules/sync/sync.service';
 
+import { AccountingController } from './modules/accounting/accounting.controller';
+import { VatPostingService } from './modules/accounting/vat-posting.service';
+import { AccountingService } from './modules/accounting/accounting.service';
+import { CashReconciliationController } from './modules/accounting/cash-reconciliation.controller';
+import { CashReconciliationService } from './modules/accounting/cash-reconciliation.service';
+
 /**
  * الوحدة الجذرية — Modular Monolith: كل وحدة عمل (Bounded Context) تُحمَّل لاحقاً كـ module مستقل:
  *  core (env/db/crypto/guards)
@@ -51,6 +59,7 @@ import { SyncService } from './modules/sync/sync.service';
     RolesController,
     BranchesController,
     AuditController,
+    NightAuditController,
     BuildingsController,
     FloorsController,
     UnitTypesController,
@@ -66,6 +75,8 @@ import { SyncService } from './modules/sync/sync.service';
     IntegrationsController,
     ReportsController,
     SyncController,
+    AccountingController,
+    CashReconciliationController,
   ],
   providers: [
     AuthService,
@@ -73,6 +84,7 @@ import { SyncService } from './modules/sync/sync.service';
     RolesService,
     BranchesService,
     AuditService,
+    NightAuditService,
     BuildingsService,
     UnitTypesService,
     UnitsService,
@@ -86,6 +98,9 @@ import { SyncService } from './modules/sync/sync.service';
     ReportsService,
     SyncService,
     NotificationsService,
+    AccountingService,
+    CashReconciliationService,
+    VatPostingService,
   ],
 })
 export class AppModule {}

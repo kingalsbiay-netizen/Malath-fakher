@@ -39,6 +39,7 @@ export const T = {
   USER_HOUSEKEEPING_RUH: sid(28),
   USER_MAINTENANCE_RUH: sid(29),
   USER_AUDITOR: sid(30),
+  USER_OWNER_OMER: sid(31),
 
   // المنشآت
   BUILDING_RUH: sid(40),

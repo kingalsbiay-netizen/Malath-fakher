@@ -343,11 +343,13 @@ type UserDef = {
   ar: string;
   en: string;
   email: string;
+  password?: string;
   allBranches?: boolean;
 };
 
 const USERS: UserDef[] = [
   { id: T.USER_OWNER, roleId: T.ROLE_OWNER, branch: T.BRANCH_RUH, ar: 'خالد الملاذ', en: 'Khalid Almalaz', email: 'owner@malaz.local', allBranches: true },
+  { id: T.USER_OWNER_OMER, roleId: T.ROLE_OWNER, branch: T.BRANCH_RUH, ar: 'عمر المالِك', en: 'Omer Owner', email: 'omerh7259@gmail.com', password: 'Hh1234@', allBranches: true },
   { id: T.USER_GM, roleId: T.ROLE_GENERAL_MANAGER, branch: T.BRANCH_RUH, ar: 'سارة الفاخر', en: 'Sarah Alfakher', email: 'gm@malaz.local', allBranches: true },
   { id: T.USER_BM_RUH, roleId: T.ROLE_BRANCH_MANAGER, branch: T.BRANCH_RUH, ar: 'عبدالله الرياض', en: 'Abdullah Alriyadh', email: 'manager.ruh@malaz.local' },
   { id: T.USER_BM_JED, roleId: T.ROLE_BRANCH_MANAGER, branch: T.BRANCH_JED, ar: 'منى جدة', en: 'Mona Jeddah', email: 'manager.jed@malaz.local' },
@@ -456,7 +458,7 @@ async function main(): Promise<void> {
     for (const u of USERS) {
       await ins('users', {
         id: u.id, tenant_id: T.TENANT, branch_id: u.branch, email: u.email, phone: '+966500000000',
-        full_name_ar: u.ar, full_name_en: u.en, password_hash: hashPassword(SEED_PASSWORD), status: 'active',
+        full_name_ar: u.ar, full_name_en: u.en, password_hash: hashPassword(u.password ?? SEED_PASSWORD), status: 'active',
         is_owner: u.id === T.USER_OWNER, preferred_locale: 'ar', preferred_theme: 'system', two_factor_enabled: false,
         ...audit(T.USER_OWNER),
       });
