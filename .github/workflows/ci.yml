@@ -21,3 +21,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: أمر القبول الموحّد (embedded PostgreSQL)
         run: npm run db:bootstrap
+      - name: التحقق من بناء الواجهة والـ API للنشر
+        run: |
+          NEXT_PUBLIC_API_URL=https://malaz-api.example.invalid npm run build -w @malaz/web
+          npm run build -w @malaz/api
