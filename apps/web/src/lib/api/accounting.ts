@@ -1,3 +1,9 @@
+declare global {
+  interface Window {
+    MALAZ_API_URL?: string;
+  }
+}
+
 const API_URL = (typeof window !== 'undefined' ? window.MALAZ_API_URL : process.env.NEXT_PUBLIC_API_URL) || '';
 
 async function fetchApi(endpoint: string, options: RequestInit = {}) {

@@ -1,5 +1,3 @@
-import { createJournalEntry } from '@/lib/api/accounting'; // assume this exists
-
 export default async function JournalEntriesPage() {
   // Fetch entries logic here
   return (
