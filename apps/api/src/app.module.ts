@@ -43,6 +43,8 @@ import { VatPostingService } from './modules/accounting/vat-posting.service';
 import { AccountingService } from './modules/accounting/accounting.service';
 import { CashReconciliationController } from './modules/accounting/cash-reconciliation.controller';
 import { CashReconciliationService } from './modules/accounting/cash-reconciliation.service';
+import { AccountingReportsController } from './modules/accounting/accounting-reports.controller';
+import { AccountingReportsService } from './modules/accounting/accounting-reports.service';
 
 /**
  * الوحدة الجذرية — Modular Monolith: كل وحدة عمل (Bounded Context) تُحمَّل لاحقاً كـ module مستقل:
@@ -77,6 +79,7 @@ import { CashReconciliationService } from './modules/accounting/cash-reconciliat
     SyncController,
     AccountingController,
     CashReconciliationController,
+    AccountingReportsController,
   ],
   providers: [
     AuthService,
@@ -101,6 +104,7 @@ import { CashReconciliationService } from './modules/accounting/cash-reconciliat
     AccountingService,
     CashReconciliationService,
     VatPostingService,
+    AccountingReportsService,
   ],
 })
 export class AppModule {}
